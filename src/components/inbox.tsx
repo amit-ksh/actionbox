@@ -96,6 +96,7 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
     }
     const errors = await syncAll(active, setSyncing);
     await editor.refresh();
+    // eslint-disable-next-line react-hooks/immutability -- Retry re-runs this same callback
     if (errors.length) toast({ kind: "error", text: `Sync had problems: ${errors[0]}`, actionLabel: "Retry", onAction: () => void runSync() });
   }, [data, editor, toast]);
 
@@ -142,6 +143,7 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
     } catch (e) {
       rollback();
       setSelId(item.id);
+      // eslint-disable-next-line react-hooks/immutability -- Retry re-runs this same callback
       toast({ kind: "error", text: e instanceof HttpError ? e.message : "That didn't go through.", actionLabel: "Retry", onAction: () => void resolve(item, ev) });
     }
   }, [demo, editor, next, offline, toast]);

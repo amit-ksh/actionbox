@@ -39,6 +39,7 @@ export function OpenUIView({
     }
     const ctrl = new AbortController();
     let acc = "";
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset when the stream source changes
     setText(null);
     setFailed(false);
     setStreaming(true);

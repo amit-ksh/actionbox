@@ -10,6 +10,7 @@ function apply(t: Theme) {
 
 export function Settings() {
   const [theme, setTheme] = useState<Theme>("system");
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- read the saved theme after hydration
   useEffect(() => setTheme((localStorage.getItem("ab-theme") as Theme) || "system"), []);
   return (
     <div className="ab-card" style={{ padding: 24, maxWidth: 560, display: "flex", flexDirection: "column", gap: 16 }}>

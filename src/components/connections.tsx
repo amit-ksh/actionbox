@@ -41,7 +41,7 @@ export function Connections({ from, connectedParam }: { from: "connections" | "o
     setBusy(toolkit);
     try {
       const { redirectUrl } = await api<{ redirectUrl: string | null }>("/api/connect", { method: "POST", body: JSON.stringify({ toolkit, from }) });
-      if (redirectUrl && /^https:\/\//.test(redirectUrl)) window.location.href = redirectUrl;
+      if (redirectUrl && /^https:\/\//.test(redirectUrl)) window.location.assign(redirectUrl);
       else { await refetch(); setBusy(null); }
     } catch (e) {
       toast({ kind: "error", text: (e as Error).message });

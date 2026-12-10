@@ -37,7 +37,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               {error}
             </div>
           )}
-          {sp.signedout && !error && <div className="ab-callout">You're signed out.</div>}
+          {sp.signedout && !error && <div className="ab-callout">You&apos;re signed out.</div>}
           {mode === "signup" && (
             <label className="ab-field">
               Name

@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks -- OpenUI's defineComponent renders component as a React component (doc 08 pattern). */
 import { useState } from "react";
 import { defineComponent, useStateField, useTriggerAction, useIsStreaming } from "@openuidev/react-lang";
 import * as D from "./defs";
