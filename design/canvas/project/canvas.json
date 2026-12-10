@@ -1,0 +1,54 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-10T10:45:00Z"
+  },
+  "title": "Actionbox: landing page and dashboard",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 6250,
+      "title": "Landing page",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Dashboard.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1000,
+      "title": "Dashboard: inbox",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Dashboard.dc.html"
+  ],
+  "notes": {
+    "title": {
+      "x": 0,
+      "y": -300,
+      "text": "Actionbox: landing page and app",
+      "kind": "title1",
+      "maxW": 2960
+    }
+  },
+  "designSystems": [
+    {
+      "title": "Actionbox",
+      "namespace": "actionbox",
+      "artifact": "https://claude.ai/artifact/U7W5H1R85qvYLQV5W5VJy7",
+      "version": "1796888957-e668",
+      "copiedAt": "2026-12-10T10:45:00Z"
+    }
+  ]
+}

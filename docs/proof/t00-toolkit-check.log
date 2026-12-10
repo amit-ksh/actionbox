@@ -1,0 +1,15 @@
+﻿# T-00 proof log (captured by Kiro via aws-amplify skill) 2026-12-10 14:43:08 +05:30
+
+> aws --version
+aws-cli/2.43.6 Python/3.14.10 Windows/11 exe/AMD64
+
+> aws agent-toolkit list-installed-skills   (filtered to aws-amplify)
+Universal (Codex, Devin, Gemini CLI, OpenCode, Windsurf) | aws-amplify | C:\Users\ksami/.agents\skills\aws-amplify\SKILL.md
+Claude Code | aws-amplify | C:\Users\ksami/.claude/skills\aws-amplify\SKILL.md
+Cursor | aws-amplify | C:\Users\ksami/.cursor/skills\aws-amplify\SKILL.md
+Kiro | aws-amplify | C:\Users\ksami/.kiro/skills\aws-amplify\SKILL.md
+Pi | aws-amplify | C:\Users\ksami/.pi/agent/skills\aws-amplify\SKILL.md
+
+> aws amplifygen3 app list
+No apps found in this account and region.
+Create one with 'aws amplifygen3 create'.

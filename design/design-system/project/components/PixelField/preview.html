@@ -1,0 +1,15 @@
+<!-- @dsCard group="Motifs" height=260 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>PixelField preview</title></head>
+<body>
+<div style="padding:16px;overflow:hidden"><div class="ab-pixels" id="f" style="--cols:36"></div></div>
+<script>
+(function(){var cols=36,rows=9,s=7,f=document.getElementById('f');function r(){s=(s*9301+49297)%233280;return s/233280;}
+var h=[];for(var c=0;c<cols;c++){h.push(Math.max(1,Math.round(2+c/cols*4+r()*2.5)));}
+for(var y=0;y<rows;y++){for(var x=0;x<cols;x++){var i=document.createElement('i');var fromBottom=rows-y;
+if(fromBottom<=h[x]){i.className=r()<.08?'':'k';}else if(fromBottom<=h[x]+2&&r()<.3){i.className='k';}else if(r()<.025){i.className='k';}
+if(x===29&&y===2)i.className='l';if((x===8&&y===6)||(x===21&&y===5))i.className='v';f.appendChild(i);}}})();
+</script>
+</body>
+</html>

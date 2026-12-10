@@ -1,0 +1,38 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": { "v": 1, "at": "2026-12-10T10:30:00Z" },
+  "title": "Actionbox",
+  "namespace": "Actionbox",
+  "libraries": [],
+  "sections": {},
+  "groups": ["Logos", "Icons"],
+  "assetGroups": {
+    "Logos": {
+      "name": "Logos",
+      "tile": "l",
+      "order": ["actionbox-mark.svg", "actionbox-wordmark.svg"],
+      "files": {
+        "actionbox-mark.svg": { "name": "actionbox-mark.svg", "blob": "760c35785adc2189db26d4bc993042d2", "size": 1077, "type": "image/svg+xml" },
+        "actionbox-wordmark.svg": { "name": "actionbox-wordmark.svg", "blob": "8cb0eb8cedbf2e92cbf72ac1fa1d5436", "size": 1250, "type": "image/svg+xml" }
+      }
+    },
+    "Icons": {
+      "name": "Icons",
+      "tile": "s",
+      "order": ["check.svg", "flame.svg", "bolt.svg", "inbox.svg", "snooze.svg", "spark.svg", "arrow-up.svg"],
+      "files": {
+        "arrow-up.svg": { "name": "arrow-up.svg", "blob": "f4ab3e68f26edc05ec1154b485a3da73", "size": 583, "type": "image/svg+xml" },
+        "check.svg": { "name": "check.svg", "blob": "3f100b33709881b1e770810b1287751b", "size": 391, "type": "image/svg+xml" },
+        "flame.svg": { "name": "flame.svg", "blob": "5b62462ecd7b1f570338d5fda1015416", "size": 691, "type": "image/svg+xml" },
+        "bolt.svg": { "name": "bolt.svg", "blob": "5bf68eee992b2caa9ae79683b1a637c5", "size": 523, "type": "image/svg+xml" },
+        "inbox.svg": { "name": "inbox.svg", "blob": "fefbe30f3af6b1d836318d80ed867643", "size": 679, "type": "image/svg+xml" },
+        "snooze.svg": { "name": "snooze.svg", "blob": "a81c4ff01190274a3ce005d456950ef4", "size": 523, "type": "image/svg+xml" },
+        "spark.svg": { "name": "spark.svg", "blob": "54dcb22ef02a486528097cada72d1e73", "size": 679, "type": "image/svg+xml" }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": { "sections": [] },
+  "lastChange": { "by": "Claude", "at": "2026-12-10T10:30:00Z", "via": "Claude Code", "note": "Initial Actionbox design system from the cube illustration and the Swiss pixel-grid landing reference." }
+}

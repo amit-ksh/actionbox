@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Actionbox inbox dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ebe9e9}
+a{color:#0a0a0a}a:hover{color:#6a2fe0}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.in{animation:rise .24s cubic-bezier(.2,.8,.2,1) both}
+.btn{transition:transform .12s, box-shadow .12s;cursor:pointer}.btn:hover{transform:translate(-1px,-1px)}.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #0a0a0a!important}
+.row{cursor:pointer;transition:transform .12s}.row:hover{transform:translateX(2px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #6a2fe0;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.in{animation:none}.btn,.row{transition:none}}
+</style>
+</helmet>
+<div style="font-family: Inter, 'Helvetica Neue', Arial, sans-serif; color: #0a0a0a; background: #ebe9e9; min-height: 1000px; display: flex; flex-wrap: wrap">
+
+  <!-- Sidebar -->
+  <aside style="flex: 0 0 240px; box-sizing: border-box; padding: 24px 20px; border-right: 2px solid #0a0a0a; display: flex; flex-direction: column; gap: 28px; background: #ebe9e9">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><img src="/_blob/26c7ac95c9bf9a07469c793683cbb250" alt="" style="width: 32px; height: 32px"><span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.04em">actionbox</span></a>
+    <nav style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border: 2px solid #0a0a0a; border-radius: 6px; background: #ffffff; box-shadow: 3px 3px 0 #0a0a0a; text-decoration: none; font-weight: 600">● Inbox<span style="flex: 1"></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{openCount}}</span></a>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 14px; text-decoration: none">● Snoozed<span style="flex: 1"></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5e5b5e">{{snoozedCount}}</span></a>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 14px; text-decoration: none">● Burned<span style="flex: 1"></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5e5b5e">{{burnedCount}}</span></a>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 14px; text-decoration: none">● Connections</a>
+    </nav>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em; color: #5e5b5e">CONNECTED</span>
+      <sc-for list="{{sources}}" as="s" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 14px"><img src="{{s.logo}}" alt="" style="width: 20px; height: 20px; padding: 3px; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 6px">{{s.name}}<span style="flex: 1"></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5e5b5e">{{s.sync}}</span></div>
+      </sc-for>
+      <a href="#" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em; color: #c8161d; text-decoration: none; margin-top: 4px">[ + ADD SLACK ]</a>
+      <div style="display: flex; gap: 6px; margin-top: 2px"><img src="/_blob/98bbbfec399c7c9516b715078aac91ef" alt="Slack" style="width: 22px; height: 22px; padding: 3px; background: #ffffff; border: 2px dashed #5e5b5e; border-radius: 6px"><img src="/_blob/8023b048e2159465518398217eff41cd" alt="Linear" style="width: 22px; height: 22px; padding: 3px; background: #ffffff; border: 2px dashed #5e5b5e; border-radius: 6px"><img src="/_blob/658c4bf6603bdffe48883f83708651b4" alt="Notion" style="width: 22px; height: 22px; padding: 3px; background: #ffffff; border: 2px dashed #5e5b5e; border-radius: 6px"></div>
+    </div>
+    <div style="margin-top: auto; border: 2px solid #0a0a0a; border-radius: 10px; background: #ffffff; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px" aria-hidden="true">
+        <sc-for list="{{miniField}}" as="m" hint-placeholder-count="30"><i style="{{m.style}}"></i></sc-for>
+      </div>
+      <span style="font-size: 13px; line-height: 18px">Backlog field. Every item you burn removes a block.</span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h1 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 32px; line-height: 1.05; letter-spacing: -0.03em">Inbox</h1>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5e5b5e">WED 10 DEC · SYNCED 2 MIN AGO</span>
+      </div>
+      <label style="flex: 1 1 360px; display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 6px; box-shadow: 4px 4px 0 #0a0a0a">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em; color: #5e5b5e">ASK</span>
+        <input type="text" placeholder="What's blocking the release?" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: #0a0a0a">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; border: 1px solid #5e5b5e; border-radius: 3px; padding: 0 5px; color: #5e5b5e">/</span>
+      </label>
+      <button type="button" class="btn" style="font: 600 14px Inter, sans-serif; height: 44px; padding: 0 16px; border: 2px solid #0a0a0a; border-radius: 6px; background: #ffffff; box-shadow: 4px 4px 0 #0a0a0a; color: #0a0a0a">Refresh</button>
+    </div>
+
+    <!-- Stats -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px">
+      <div style="border: 2px solid #0a0a0a; border-radius: 10px; background: #ffffff; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em; color: #5e5b5e">NOW</span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 40px; line-height: 1">{{nowCount}}</span></div>
+      <div style="border: 2px solid #0a0a0a; border-radius: 10px; background: #a56cfe; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em">OPEN</span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 40px; line-height: 1">{{openCount}}</span></div>
+      <div style="border: 2px solid #0a0a0a; border-radius: 10px; background: #ffffff; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em; color: #5e5b5e">MINUTES SAVED TODAY</span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 40px; line-height: 1">{{minutes}}</span></div>
+      <div style="border: 2px solid #0a0a0a; border-radius: 10px; background: #d0f500; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em">BURNED THIS WEEK</span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 40px; line-height: 1">{{weekCount}}</span></div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+      <!-- Feed -->
+      <section style="flex: 1 1 360px; max-width: 460px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+            <button type="button" onClick="{{f.pick}}" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 2px solid #0a0a0a; border-radius: 6px; background: {{f.bg}}; color: {{f.fg}}; font: 500 13px Inter, sans-serif; cursor: pointer"><sc-if value="{{f.logo}}" hint-placeholder-val="{{ false }}"><img src="{{f.logo}}" alt="" style="width: 16px; height: 16px; background: #ffffff; border-radius: 3px; padding: 1px"></sc-if>{{f.label}}<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: .75">{{f.count}}</span></button>
+          </sc-for>
+        </div>
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em; margin-top: 6px">{{g.label}}</span>
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+              <button type="button" class="row" onClick="{{it.select}}" style="text-align: left; font: inherit; color: #0a0a0a; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 12px 14px; background: {{it.bg}}; border: 2px solid #0a0a0a; border-radius: 10px; box-shadow: {{it.shadow}}">
+                <img src="{{it.logo}}" alt="" style="width: 32px; height: 32px; padding: 6px; box-sizing: border-box; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 8px">
+                <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600; font-size: 14px; line-height: 20px">{{it.title}}</span><span style="font-size: 13px; line-height: 18px; color: #5e5b5e">{{it.sub}}</span></span>
+                <span style="height: 22px; padding: 0 9px; border-radius: 999px; border: 1.5px solid {{it.pillBorder}}; background: {{it.pillBg}}; color: {{it.pillFg}}; font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 19px; letter-spacing: .05em">{{it.pill}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-for>
+        <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+          <div style="border: 2px dashed #5e5b5e; border-radius: 10px; padding: 24px; font-size: 14px; color: #5e5b5e">Nothing here. Switch filters or press Refresh.</div>
+        </sc-if>
+      </section>
+
+      <!-- Detail -->
+      <section style="flex: 2 1 480px; min-width: 0">
+        <sc-if value="{{hasSel}}" hint-placeholder-val="{{ true }}">
+          <article class="in" style="background: #ffffff; border: 2px solid #0a0a0a; border-radius: 10px; box-shadow: 8px 8px 0 #a56cfe">
+            <div style="padding: 20px 24px 12px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e5b5e">
+                <span style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 2px solid #0a0a0a; border-radius: 6px; color: #0a0a0a; font-weight: 500"><img src="{{sel.logo}}" alt="" style="width: 18px; height: 18px">{{sel.src}}</span>
+                <span style="height: 22px; padding: 0 10px; border-radius: 999px; border: 1.5px solid {{sel.pillBorder}}; background: {{sel.pillBg}}; color: {{sel.pillFg}}; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 19px; letter-spacing: .05em">{{sel.pill}}</span>
+                <span style="flex: 1"></span><span style="font-family: 'JetBrains Mono', monospace">{{sel.due}}</span>
+              </div>
+              <h2 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 24px; line-height: 1.15; letter-spacing: -0.02em">{{sel.title}}</h2>
+              <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5e5b5e">{{sel.why}}</p>
+            </div>
+
+            <div style="padding: 4px 24px 16px; display: flex; flex-direction: column; gap: 12px">
+              <sc-if value="{{sel.isReview}}" hint-placeholder-val="{{ true }}">
+                <div style="background: #e0dede; border-radius: 6px; padding: 12px 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 20px">acme/api #412 by @maya · <span style="background: #d0f500; padding: 0 3px">+412</span> <span style="color: #c8161d">−90</span><br>✓ test · ✓ lint · ✓ typecheck</div>
+                <div style="display: flex; flex-direction: column; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 13px">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #cfcccd; padding-bottom: 6px"><span>src/auth/middleware.ts</span><span>+210 −60</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #cfcccd; padding-bottom: 6px"><span>src/auth/session.ts</span><span>+142 −22</span></div>
+                  <div style="display: flex; justify-content: space-between"><span>test/auth.spec.ts</span><span>+60 −8</span></div>
+                </div>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5e5b5e">Review comment (optional)<textarea style="font: 15px Inter, sans-serif; min-height: 64px; border: 2px solid #0a0a0a; border-radius: 6px; padding: 8px 12px; color: #0a0a0a; resize: vertical" defaultValue="Clean split. Ship it once the session test is green."></textarea></label>
+              </sc-if>
+              <sc-if value="{{sel.isReply}}" hint-placeholder-val="{{ false }}">
+                <div style="background: #e0dede; border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 20px"><b>{{sel.from}}</b> <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5e5b5e">09:12</span><br>{{sel.quote}}</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <sc-for list="{{tones}}" as="tn" hint-placeholder-count="3"><button type="button" onClick="{{tn.pick}}" style="height: 28px; padding: 0 12px; border-radius: 999px; border: 1.5px solid #0a0a0a; background: {{tn.bg}}; color: {{tn.fg}}; font: 500 12px 'JetBrains Mono', monospace; cursor: pointer">{{tn.label}}</button></sc-for>
+                </div>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5e5b5e">AI draft, edit before sending<textarea style="font: 15px Inter, sans-serif; min-height: 84px; border: 2px solid #0a0a0a; border-radius: 6px; padding: 8px 12px; color: #0a0a0a; resize: vertical" value="{{draft}}" onChange="{{editDraft}}"></textarea></label>
+              </sc-if>
+              <sc-if value="{{sel.isCal}}" hint-placeholder-val="{{ false }}">
+                <div style="background: #e0dede; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+                  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5e5b5e"><span>2:00</span><span>3:00</span><span>4:00</span><span>5:00</span></div>
+                  <div style="position: relative; height: 72px">
+                    <div style="position: absolute; left: 25%; width: 25%; top: 0; height: 30px; background: #a56cfe; border: 2px solid #0a0a0a; border-radius: 6px; font-size: 12px; font-weight: 600; padding: 4px 8px; box-sizing: border-box">{{sel.evA}}</div>
+                    <div style="position: absolute; left: 37.5%; width: 12.5%; top: 38px; height: 30px; background: #ffffff; border: 2px solid #c8161d; border-radius: 6px; font-size: 12px; font-weight: 600; padding: 4px 8px; box-sizing: border-box; overflow: hidden; white-space: nowrap">{{sel.evB}}</div>
+                  </div>
+                </div>
+                <span style="font-size: 13px; color: #5e5b5e">Free slots for everyone</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px">
+                  <sc-for list="{{slots}}" as="sl" hint-placeholder-count="3"><button type="button" onClick="{{sl.pick}}" style="height: 40px; padding: 0 14px; border: 2px solid #0a0a0a; border-radius: 6px; background: {{sl.bg}}; font: 500 13px 'JetBrains Mono', monospace; color: #0a0a0a; cursor: pointer">{{sl.label}}</button></sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{sel.isIssue}}" hint-placeholder-val="{{ false }}">
+                <div style="background: #e0dede; border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 20px">acme/web #88 · labels <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; border: 1.5px solid #0a0a0a; border-radius: 999px; padding: 0 8px">bug</span> <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; border: 1.5px solid #0a0a0a; border-radius: 999px; padding: 0 8px">safari</span><br>Login button does nothing on Safari 17. Console shows a blocked third-party cookie.</div>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5e5b5e">Comment<textarea style="font: 15px Inter, sans-serif; min-height: 64px; border: 2px solid #0a0a0a; border-radius: 6px; padding: 8px 12px; color: #0a0a0a; resize: vertical" defaultValue="Repro&#39;d. It&#39;s the SameSite change. I&#39;ll pair with Dev tomorrow."></textarea></label>
+              </sc-if>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 24px 18px; border-top: 1px solid #cfcccd">
+              <button type="button" class="btn" onClick="{{burnSel}}" style="font: 600 15px Inter, sans-serif; height: 44px; padding: 0 18px; border: 2px solid #0a0a0a; border-radius: 6px; background: {{sel.primaryBg}}; color: #0a0a0a; box-shadow: 4px 4px 0 #0a0a0a">{{sel.primary}}</button>
+              <button type="button" class="btn" onClick="{{burnSel}}" style="font: 600 15px Inter, sans-serif; height: 44px; padding: 0 18px; border: 2px solid #0a0a0a; border-radius: 6px; background: #ffffff; color: #0a0a0a; box-shadow: 4px 4px 0 #0a0a0a">{{sel.secondary}}</button>
+              <span style="flex: 1"></span>
+              <button type="button" onClick="{{snoozeSel}}" style="font: 500 14px Inter, sans-serif; height: 36px; padding: 0 12px; border: 2px solid #0a0a0a; border-radius: 6px; background: #ffffff; color: #0a0a0a; cursor: pointer">Snooze</button>
+              <a href="#" style="font-size: 14px; text-decoration: none">Open in {{sel.src}} ↗</a>
+            </div>
+          </article>
+          <p style="margin: 14px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5e5b5e">E burn · S snooze · J/K next · / ask. Generated with OpenUI, executed through Composio.</p>
+        </sc-if>
+        <sc-if value="{{allDone}}" hint-placeholder-val="{{ false }}">
+          <div class="in" style="border: 2px solid #0a0a0a; border-radius: 10px; background: #ffffff; padding: 40px; display: flex; flex-direction: column; gap: 18px; box-shadow: 8px 8px 0 #d0f500">
+            <h2 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 64px; line-height: .95; letter-spacing: -0.04em">All burned<br>down.</h2>
+            <p style="margin: 0; font-size: 15px; color: #5e5b5e">Nothing needs you right now. The next snoozed item returns at 6:00 PM.</p>
+            <button type="button" class="btn" onClick="{{reset}}" style="align-self: flex-start; font: 600 15px Inter, sans-serif; height: 44px; padding: 0 18px; border: 2px solid #0a0a0a; border-radius: 6px; background: #a56cfe; color: #0a0a0a; box-shadow: 4px 4px 0 #0a0a0a">Reload demo items</button>
+          </div>
+        </sc-if>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { gone: {}, snoozed: 3, selId: 'i1', filter: 'all', tone: 'concise', slot: '4:00' }; }
+  renderVals() {
+    var st = this.state;
+    var DOT = { gmail: '#c5221f', github: '#0a0a0a', calendar: '#1a5fd6' };
+    var LOGO = { gmail: '/_blob/aaf2a371fb827014b1496df207594b3b', github: '/_blob/33d6ab64ee5fb3d40d742246b6d01e33', calendar: '/_blob/6d188f76da06750a069deeef90ceefa5' };
+    var SRC = { gmail: 'Gmail', github: 'GitHub', calendar: 'Calendar' };
+    var PILL = {
+      URGENT: { b: '#c8161d', bg: '#f6d3d4', fg: '#c8161d' },
+      HIGH: { b: '#0a0a0a', bg: '#e3d3ff', fg: '#0a0a0a' },
+      NORMAL: { b: '#0a0a0a', bg: '#ffffff', fg: '#0a0a0a' },
+      LOW: { b: '#cfcccd', bg: '#ffffff', fg: '#5e5b5e' }
+    };
+    var all = [
+      { id: 'i1', src: 'github', kind: 'review', bucket: 'NOW', pill: 'URGENT', title: 'Review: refactor auth middleware', sub: 'acme/api #412 · requested by Maya · 2h', due: '2h ago', why: 'Maya requested your review. It blocks release 1.4 on Friday.', primary: 'Approve', secondary: 'Request changes' },
+      { id: 'i2', src: 'gmail', kind: 'reply', bucket: 'NOW', pill: 'HIGH', title: 'Re: Contract terms', sub: 'Alex Kim · waiting on your sign-off', due: 'due Fri', why: 'Alex is waiting on your sign-off for clause 4.2 before Friday.', from: 'Alex Kim', quote: 'Can you confirm clause 4.2 works for your team? Legal wants it locked by Friday.', primary: 'Send reply', secondary: 'Archive' },
+      { id: 'i3', src: 'calendar', kind: 'cal', bucket: 'NOW', pill: 'HIGH', title: 'Conflict at 3:00 PM', sub: 'Design review overlaps 1:1 with Sam', due: 'today 3pm', why: 'Two accepted events overlap by 30 minutes. Sam is free later today.', evA: 'Design review', evB: '1:1 Sam', primary: 'Move 1:1', secondary: 'Decline 1:1' },
+      { id: 'i4', src: 'calendar', kind: 'cal', bucket: 'TODAY', pill: 'NORMAL', title: 'Invite: Q1 planning kickoff', sub: 'Priya · Thu 2:00–3:30 PM · 9 guests', due: 'Thu 2pm', why: 'Priya invited you. You haven’t answered, and it overlaps focus time.', evA: 'Q1 planning', evB: 'Focus', primary: 'Accept', secondary: 'Decline' },
+      { id: 'i5', src: 'github', kind: 'issue', bucket: 'TODAY', pill: 'NORMAL', title: 'Assigned: login fails on Safari 17', sub: 'acme/web #88 · bug · safari', due: '5h ago', why: 'Dev assigned this to you. Three users reported it this morning.', primary: 'Comment', secondary: 'Close issue' },
+      { id: 'i6', src: 'gmail', kind: 'reply', bucket: 'THIS WEEK', pill: 'NORMAL', title: 'Follow up: vendor quote from Priya', sub: 'You asked 4 days ago · no reply', due: '4 days', why: 'You’re waiting on Priya for the vendor quote. A nudge usually works.', from: 'You → Priya', quote: 'Could you send over the updated vendor quote when you get a chance?', primary: 'Send nudge', secondary: 'Mark done' },
+      { id: 'i7', src: 'gmail', kind: 'reply', bucket: 'THIS WEEK', pill: 'LOW', title: 'Intro: Sam ↔ Dana', sub: 'Sam Lee · would love a quick intro', due: 'Mon', why: 'Sam asked for an intro to Dana. Low effort, and they’re waiting.', from: 'Sam Lee', quote: 'Would you mind introducing me to Dana? I think we could help their team.', primary: 'Send intro', secondary: 'Archive' }
+    ];
+    var open = all.filter(function (x) { return !st.gone[x.id]; });
+    var shown = open.filter(function (x) { return st.filter === 'all' || x.src === st.filter; });
+    var self = this;
+    function nextAfter(id) { var rest = open.filter(function (x) { return x.id !== id; }); return rest.length ? rest[0].id : null; }
+    function decorate(x) {
+      var p = PILL[x.pill], on = x.id === st.selId;
+      return Object.assign({}, x, { dot: DOT[x.src], logo: LOGO[x.src], srcName: SRC[x.src], pillBorder: p.b, pillBg: p.bg, pillFg: p.fg,
+        bg: on ? '#e3d3ff' : '#ffffff', shadow: on ? '4px 4px 0 #0a0a0a' : 'none',
+        select: function () { self.setState({ selId: x.id }); } });
+    }
+    var buckets = ['NOW', 'TODAY', 'THIS WEEK'];
+    var groups = buckets.map(function (b) {
+      var items = shown.filter(function (x) { return x.bucket === b; }).map(decorate);
+      return { label: b + ' · ' + items.length, items: items };
+    }).filter(function (g) { return g.items.length; });
+    var selRaw = open.filter(function (x) { return x.id === st.selId; })[0] || open[0];
+    var sel = selRaw ? decorate(selRaw) : null;
+    if (sel) {
+      sel.src = SRC[sel.src];
+      sel.isReview = sel.kind === 'review'; sel.isReply = sel.kind === 'reply'; sel.isCal = sel.kind === 'cal'; sel.isIssue = sel.kind === 'issue';
+      sel.primaryBg = sel.isReview ? '#d0f500' : '#a56cfe';
+    }
+    var burn = function () { if (!selRaw) return; var g = Object.assign({}, st.gone); g[selRaw.id] = 1; self.setState({ gone: g, selId: nextAfter(selRaw.id) }); };
+    var snooze = function () { if (!selRaw) return; var g = Object.assign({}, st.gone); g[selRaw.id] = 1; self.setState({ gone: g, snoozed: st.snoozed + 1, selId: nextAfter(selRaw.id) }); };
+    var burnedNow = Object.keys(st.gone).length - (st.snoozed - 3);
+    var count = function (s) { return open.filter(function (x) { return x.src === s; }).length; };
+    var filters = [{ k: 'all', label: 'All', logo: '', count: open.length }, { k: 'gmail', label: 'Gmail', logo: LOGO.gmail, count: count('gmail') }, { k: 'github', label: 'GitHub', logo: LOGO.github, count: count('github') }, { k: 'calendar', label: 'Calendar', logo: LOGO.calendar, count: count('calendar') }]
+      .map(function (f) { var on = st.filter === f.k; return Object.assign(f, { bg: on ? '#0a0a0a' : '#ffffff', fg: on ? '#ebe9e9' : '#0a0a0a', pick: function () { self.setState({ filter: f.k }); } }); });
+    var drafts = {
+      concise: 'Hi, confirmed: that works for us. Thanks.',
+      friendly: 'Hi! Thanks for checking. That works great for us, and happy to keep moving.',
+      decline: 'Thanks for asking. We can’t commit to this yet, so let me come back to you next week.'
+    };
+    var seed = 5; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var blocks = Math.max(0, 22 - burnedNow * 3), order = [];
+    for (var i = 0; i < 40; i++) { order.push({ i: i, p: (3 - Math.floor(i / 10)) * 10 + rnd() * 14 }); }
+    order.sort(function (p, q) { return p.p - q.p; });
+    var onSet = {}; order.slice(0, blocks).forEach(function (o) { onSet[o.i] = 1; });
+    var mini = []; for (var j = 0; j < 40; j++) { mini.push({ style: 'aspect-ratio:1;background:' + (onSet[j] ? (j === 35 ? '#d0f500' : '#0a0a0a') : 'transparent') }); }
+    return {
+      sources: [{ name: 'Gmail', logo: LOGO.gmail, sync: 'LIVE' }, { name: 'GitHub', logo: LOGO.github, sync: 'LIVE' }, { name: 'Calendar', logo: LOGO.calendar, sync: '2M' }],
+      miniField: mini,
+      openCount: open.length, snoozedCount: st.snoozed, burnedCount: 38 + burnedNow, weekCount: 47 + burnedNow,
+      nowCount: open.filter(function (x) { return x.bucket === 'NOW'; }).length,
+      minutes: 26 + burnedNow * 4,
+      filters: filters, groups: groups, empty: shown.length === 0 && open.length > 0,
+      hasSel: !!sel, allDone: open.length === 0, sel: sel || {},
+      tones: ['concise', 'friendly', 'decline'].map(function (t) { var on = st.tone === t; return { label: t, bg: on ? '#0a0a0a' : '#ffffff', fg: on ? '#ebe9e9' : '#0a0a0a', pick: function () { self.setState({ tone: t, draftText: null }); } }; }),
+      draft: st.draftText != null ? st.draftText : drafts[st.tone],
+      editDraft: function (e) { self.setState({ draftText: e.target.value }); },
+      slots: ['4:00', '4:30', '5:30'].map(function (s) { var on = st.slot === s; return { label: s + ' PM', bg: on ? '#d0f500' : '#ffffff', pick: function () { self.setState({ slot: s }); } }; }),
+      burnSel: burn, snoozeSel: snooze,
+      reset: function () { self.setState({ gone: {}, snoozed: 3, selId: 'i1', filter: 'all' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

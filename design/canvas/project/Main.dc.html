@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Actionbox landing page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ebe9e9}
+a{color:#0a0a0a}a:hover{color:#6a2fe0}
+@keyframes pxin{0%{opacity:0}35%{opacity:1;background:#9a979a}60%{background:#5e5b5e}100%{opacity:1;background:#0a0a0a}}
+@keyframes wordin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes lift{0%,20%{transform:translateZ(2px)}45%,75%{transform:translateZ(74px)}100%{transform:translateZ(2px)}}
+@keyframes spin{0%,100%{transform:rotateX(-30deg) rotateY(-45deg)}50%{transform:rotateX(-30deg) rotateY(-35deg)}}
+@keyframes draw{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+@keyframes flow{to{stroke-dashoffset:-24}}
+@keyframes ride{0%{offset-distance:0%;opacity:0}10%,85%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes marq{to{transform:translateX(-50%)}}
+@keyframes up{to{transform:translateY(-50%)}}
+@keyframes ember{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+@keyframes drop{0%{opacity:0;transform:translateY(-14px)}20%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(10px)}}
+.px{opacity:0;animation:pxin .5s steps(3) forwards}.w{display:inline-block;opacity:0;animation:wordin .5s cubic-bezier(.2,.8,.2,1) forwards}.pop{opacity:0;animation:pop .7s cubic-bezier(.2,.9,.3,1.2) forwards}
+.bob{animation:bob 4s ease-in-out infinite}.cube{transform-style:preserve-3d;animation:spin 9s ease-in-out infinite}.face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));transform-style:preserve-3d;outline:3px solid #0a0a0a}
+.lifter{animation:lift 5s cubic-bezier(.5,0,.3,1) infinite}.chart{stroke-dasharray:400;animation:draw 3s steps(14) infinite}.cable{stroke-dasharray:8 16;animation:flow .8s linear infinite}
+.rider{position:absolute;left:0;top:0;offset-path:path('M150 372 C 150 470, 250 500, 330 452 S 400 380, 430 400');offset-rotate:0deg;animation:ride 3.6s linear infinite;opacity:0}
+.marq{animation:marq 28s linear infinite}.up{animation:up 18s linear infinite}.up2{animation:up 24s linear infinite}.ember{animation:ember 2.4s ease-out infinite}.drop{animation:drop 3s ease-in-out infinite}
+.btn{transition:transform .12s, box-shadow .12s}.btn:hover{transform:translate(-1px,-1px)}.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #0a0a0a!important}.brk{text-decoration:none}.brk:hover{background:#c8161d;color:#ebe9e9!important}
+@media (prefers-reduced-motion: reduce){.px,.w,.pop{animation:none;opacity:1}.px{background:#0a0a0a}.bob,.cube,.lifter,.chart,.cable,.marq,.up,.up2,.ember,.drop,.rider{animation:none}.rider{display:none}}
+</style>
+</helmet>
+<div style="font-family: Inter, 'Helvetica Neue', Arial, sans-serif; color: #0a0a0a; background: #ebe9e9; overflow: hidden">
+
+  <!-- Top bar -->
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; padding: 28px 48px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">
+    <a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><img src="/_blob/26c7ac95c9bf9a07469c793683cbb250" alt="" style="width: 36px; height: 36px"><span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.04em">actionbox</span></a>
+    <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">09:41 AM · 3 apps · 12 actions</span>
+    <nav style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 14px; flex: 1 1 auto; justify-content: center">
+      <a href="#how" style="text-decoration: none">● How it works</a>
+      <a href="#cards" style="text-decoration: none">● Action cards<sup style="font-family: 'JetBrains Mono', monospace; font-size: 9px">6</sup></a>
+      <a href="#apps" style="text-decoration: none">● Integrations</a>
+      <a href="#pricing" style="text-decoration: none">● Pricing</a>
+    </nav>
+    <a href="Dashboard.dc.html" class="brk" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: .06em; color: #c8161d">OPEN THE APP ↗</a>
+  </header>
+
+  <!-- Hero -->
+  <section style="position: relative; max-width: 1440px; margin: 0 auto; padding: 24px 48px 0; box-sizing: border-box">
+    <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: center">
+      <div style="flex: 1 1 560px; min-width: 0">
+        <span class="pop" style="display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border: 2px solid #0a0a0a; border-radius: 999px; background: #ffffff; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .05em; animation-delay: .9s"><span style="width: 8px; height: 8px; background: #d0f500; border: 1.5px solid #0a0a0a"></span>BUILT WITH OPENUI + COMPOSIO</span>
+        <h1 style="margin: 24px 0 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: clamp(56px, 7vw, 108px); line-height: .95; letter-spacing: -0.045em">
+          <span class="w" style="animation-delay: 1.1s">Burn</span> <span class="w" style="animation-delay: 1.25s">the</span> <span class="w" style="animation-delay: 1.4s; background: #d0f500; border: 3px solid #0a0a0a; box-shadow: 6px 6px 0 #0a0a0a; padding: 0 .12em; margin: .06em 0">backlog,</span><br><span class="w" style="animation-delay: 1.6s">not</span> <span class="w" style="animation-delay: 1.75s">the</span> <span class="w" style="animation-delay: 1.9s; text-decoration: line-through; text-decoration-color: #c8161d; text-decoration-thickness: .09em">chat.</span>
+        </h1>
+        <p class="pop" style="margin: 28px 0 0; max-width: 480px; font-size: 18px; line-height: 26px; animation-delay: 2.1s">Actionbox finds every to-do hiding in Gmail, GitHub and Calendar, and turns each one into a live interface you finish in one tap. No wall of text, and no tab-hopping.</p>
+        <div class="pop" style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; margin-top: 32px; animation-delay: 2.25s">
+          <a href="Dashboard.dc.html" class="btn" style="display: inline-flex; align-items: center; height: 52px; padding: 0 22px; border: 2px solid #0a0a0a; border-radius: 6px; background: #a56cfe; box-shadow: 4px 4px 0 #0a0a0a; font-weight: 600; font-size: 16px; text-decoration: none; color: #0a0a0a">Connect your apps</a>
+          <a href="Dashboard.dc.html" class="brk" style="font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 500; letter-spacing: .06em; color: #c8161d">[ TRY THE DEMO ]</a>
+        </div>
+        <div class="pop" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 36px; font-size: 13px; color: #5e5b5e; animation-delay: 2.4s">
+          <span style="display: flex"><img src="/_blob/aaf2a371fb827014b1496df207594b3b" alt="Gmail" style="width: 34px; height: 34px; padding: 6px; box-sizing: border-box; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 8px"><img src="/_blob/33d6ab64ee5fb3d40d742246b6d01e33" alt="GitHub" style="width: 34px; height: 34px; padding: 6px; box-sizing: border-box; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 8px; margin-left: -6px"><img src="/_blob/6d188f76da06750a069deeef90ceefa5" alt="Google Calendar" style="width: 34px; height: 34px; padding: 6px; box-sizing: border-box; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 8px; margin-left: -6px"><img src="/_blob/98bbbfec399c7c9516b715078aac91ef" alt="Slack" style="width: 34px; height: 34px; padding: 6px; box-sizing: border-box; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 8px; margin-left: -6px"></span>
+          Live with Gmail, GitHub and Calendar. 1,000+ more apps through Composio.
+        </div>
+      </div>
+
+      <!-- Scene: device + cube of app tiles -->
+      <div style="flex: 1 1 600px; min-width: 0; display: flex; justify-content: center">
+        <div aria-hidden="true" style="position: relative; width: 620px; height: 560px; flex: none">
+          <svg class="pop" viewBox="0 0 620 560" width="620" height="560" style="position: absolute; inset: 0; animation-delay: .8s">
+            <path d="M150 372 C 150 470, 250 500, 330 452 S 400 380, 430 400" fill="none" stroke="#0a0a0a" stroke-width="9" stroke-linecap="round"></path>
+            <path class="cable" d="M150 372 C 150 470, 250 500, 330 452 S 400 380, 430 400" fill="none" stroke="#d0f500" stroke-width="3" stroke-linecap="round"></path>
+          </svg>
+          <!-- tiles riding the cable into the cube -->
+          <div class="rider" style="animation-delay: 1.4s"><img src="/_blob/aaf2a371fb827014b1496df207594b3b" alt="" style="display: block; width: 30px; height: 30px; padding: 5px; box-sizing: border-box; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 6px; transform: translate(-15px, -15px)"></div>
+          <div class="rider" style="animation-delay: 2.6s"><img src="/_blob/33d6ab64ee5fb3d40d742246b6d01e33" alt="" style="display: block; width: 30px; height: 30px; padding: 5px; box-sizing: border-box; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 6px; transform: translate(-15px, -15px)"></div>
+          <div class="rider" style="animation-delay: 3.8s"><img src="/_blob/6d188f76da06750a069deeef90ceefa5" alt="" style="display: block; width: 30px; height: 30px; padding: 5px; box-sizing: border-box; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 6px; transform: translate(-15px, -15px)"></div>
+          <!-- device -->
+          <div class="pop" style="position: absolute; left: 20px; top: 30px; animation-delay: .3s">
+            <div class="bob" style="width: 250px; height: 340px; box-sizing: border-box; background: #ffffff; border: 3px solid #0a0a0a; border-radius: 22px; box-shadow: 12px 10px 0 #a56cfe, 12px 10px 0 3px #0a0a0a; padding: 18px; display: flex; flex-direction: column; gap: 16px">
+              <div style="position: relative; height: 170px; background: #d0f500; border: 3px solid #0a0a0a; border-radius: 6px; overflow: hidden">
+                <span style="position: absolute; left: 10px; top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700">BACKLOG</span>
+                <span style="position: absolute; right: 10px; top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700">12 → 0</span>
+                <svg viewBox="0 0 200 150" width="100%" height="100%" preserveAspectRatio="none" style="position: absolute; inset: 0">
+                  <line x1="0" y1="96" x2="200" y2="96" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="5 5"></line>
+                  <line x1="128" y1="20" x2="128" y2="150" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="5 5"></line>
+                  <path class="chart" d="M0 40 H24 V52 H44 V44 H64 V70 H84 V62 H104 V88 H124 V80 H140 V108 H160 V122 H180 V136 H200" fill="none" stroke="#0a0a0a" stroke-width="8" stroke-linejoin="miter"></path>
+                </svg>
+              </div>
+              <div style="width: 44px; height: 6px; border-radius: 3px; background: #0a0a0a; align-self: center"></div>
+              <div style="display: flex; align-items: center; justify-content: space-between">
+                <svg width="54" height="54" viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="#0a0a0a" d="M3 0h3v3h3v3h-3v3h-3v-3h-3v-3h3z"></path></svg>
+                <div style="display: grid; grid-template-columns: repeat(4, 5px); gap: 7px"><i style="width: 5px; height: 5px; background: #0a0a0a; border-radius: 50%"></i><i style="width: 5px; height: 5px; background: #0a0a0a; border-radius: 50%"></i><i style="width: 5px; height: 5px; background: #0a0a0a; border-radius: 50%"></i><i style="width: 5px; height: 5px; background: #0a0a0a; border-radius: 50%"></i><i style="width: 5px; height: 5px; background: #0a0a0a; border-radius: 50%"></i><i style="width: 5px; height: 5px; background: #0a0a0a; border-radius: 50%"></i><i style="width: 5px; height: 5px; background: #0a0a0a; border-radius: 50%"></i><i style="width: 5px; height: 5px; background: #0a0a0a; border-radius: 50%"></i></div>
+                <div style="display: flex; gap: 2px; padding: 3px; border: 3px solid #0a0a0a; border-radius: 999px"><i style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #0a0a0a; background: #ffffff"></i><i style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #0a0a0a; background: #a56cfe"></i></div>
+              </div>
+            </div>
+          </div>
+          <!-- pixel smiley + arrow -->
+          <div class="pop" style="position: absolute; left: 300px; top: 10px; animation-delay: 1s">
+            <div class="bob" style="position: relative; width: 96px; height: 96px; animation-delay: -1.5s">
+              <svg width="96" height="96" viewBox="0 0 10 10" shape-rendering="crispEdges" style="position: absolute; left: 6px; top: 6px"><path fill="#0a0a0a" d="M2 0h6v1h-6zM1 1h1v1h-1zM8 1h1v1h-1zM0 2h1v4h-1zM9 2h1v4h-1zM3 2h1v2h-1zM6 2h1v2h-1zM2 5h1v1h-1zM7 5h1v1h-1zM3 6h4v1h-4zM0 6h1v1h-1zM9 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM2 8h6v1h-6z"></path></svg>
+              <svg width="96" height="96" viewBox="0 0 10 10" shape-rendering="crispEdges" style="position: absolute; left: 0; top: 0"><path fill="#a56cfe" d="M2 0h6v1h-6zM1 1h1v1h-1zM8 1h1v1h-1zM0 2h1v4h-1zM9 2h1v4h-1zM3 2h1v2h-1zM6 2h1v2h-1zM2 5h1v1h-1zM7 5h1v1h-1zM3 6h4v1h-4zM0 6h1v1h-1zM9 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM2 8h6v1h-6z"></path></svg>
+            </div>
+          </div>
+          <div class="pop" style="position: absolute; left: 30px; top: 420px; animation-delay: 1.15s">
+            <div class="bob" style="position: relative; width: 84px; height: 84px; animation-delay: -2.5s">
+              <svg width="84" height="84" viewBox="0 0 10 10" shape-rendering="crispEdges" style="position: absolute; left: 5px; top: 5px"><path fill="#0a0a0a" d="M4 0h2v1h-2zM3 1h4v1h-4zM2 2h6v1h-6zM1 3h3v1h-3zM6 3h3v1h-3zM0 4h3v1h-3zM4 4h2v6h-2zM7 4h3v1h-3z"></path></svg>
+              <svg width="84" height="84" viewBox="0 0 10 10" shape-rendering="crispEdges" style="position: absolute; left: 0; top: 0"><path fill="#a56cfe" d="M4 0h2v1h-2zM3 1h4v1h-4zM2 2h6v1h-6zM1 3h3v1h-3zM6 3h3v1h-3zM0 4h3v1h-3zM4 4h2v6h-2zM7 4h3v1h-3z"></path></svg>
+            </div>
+          </div>
+          <!-- cube -->
+          <div class="pop" style="position: absolute; left: 360px; top: 240px; width: 200px; height: 200px; perspective: 2000px; animation-delay: .55s">
+            <div class="cube" style="position: relative; width: 200px; height: 200px">
+              <div class="face" style="transform: translateZ(100px); background: #0a0a0a">
+                <sc-for list="{{front}}" as="t" hint-placeholder-count="9"><div style="background: {{t.bg}}; border: 2px solid #0a0a0a; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px"><sc-if value="{{t.logo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" style="width: 58%; height: 58%"></sc-if>{{t.text}}</div></sc-for>
+              </div>
+              <div class="face" style="transform: rotateY(90deg) translateZ(100px); background: #0a0a0a">
+                <sc-for list="{{side}}" as="t" hint-placeholder-count="9"><div style="background: {{t.bg}}; border: 2px solid #0a0a0a; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px"><sc-if value="{{t.logo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" style="width: 58%; height: 58%"></sc-if>{{t.text}}</div></sc-for>
+              </div>
+              <div class="face" style="transform: rotateX(90deg) translateZ(100px); background: #0a0a0a">
+                <sc-for list="{{top}}" as="t" hint-placeholder-count="9"><div style="background: {{t.bg}}; border: 2px solid #0a0a0a; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px"><sc-if value="{{t.logo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" style="width: 58%; height: 58%"></sc-if>{{t.text}}</div></sc-for>
+                <div class="lifter" style="position: absolute; right: 0; top: 0; width: 33.4%; height: 33.4%; box-sizing: border-box; background: #d0f500; border: 3px solid #0a0a0a; display: grid; place-items: center">
+                  <svg width="34" height="34" viewBox="0 0 10 10" shape-rendering="crispEdges"><path fill="#0a0a0a" d="M9 1h1v1h-1zM8 2h2v1h-2zM7 3h2v1h-2zM0 4h1v1h-1zM6 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM4 6h2v1h-2zM2 7h3v1h-3zM3 8h1v1h-1z"></path></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pixel skyline -->
+    <div style="position: relative; margin: 8px -48px 0">
+      <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); aspect-ratio: 6 / 1; width: 100%">
+        <sc-for list="{{cells}}" as="c" hint-placeholder-count="40"><i class="px" style="{{c.style}}"></i></sc-for>
+      </div>
+      <p style="position: absolute; right: 48px; bottom: 24px; margin: 0; max-width: 360px; color: #ebe9e9; font-size: 15px; line-height: 22px">This field is your backlog. Every item you finish in Actionbox burns a block away.</p>
+    </div>
+  </section>
+
+  <!-- Live ticker -->
+  <div style="background: #0a0a0a; color: #ebe9e9; border-top: 1px solid #2e2e2e; overflow: hidden; white-space: nowrap; padding: 14px 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .05em">
+    <div class="marq" style="display: inline-flex; gap: 40px; padding-right: 40px">
+      <sc-for list="{{ticker}}" as="k" hint-placeholder-count="8"><span><span style="color: #d0f500">■</span> {{k}}</span></sc-for>
+    </div>
+  </div>
+
+  <!-- Burn demo -->
+  <section style="background: #0a0a0a; color: #ebe9e9; padding: 96px 48px">
+    <div style="max-width: 1344px; margin: 0 auto">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px">
+        <h2 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: clamp(40px, 5vw, 64px); line-height: .95; letter-spacing: -0.04em; max-width: 760px">Same question.<br>Answered as an interface.</h2>
+        <button type="button" onClick="{{toggleBurn}}" class="btn" style="font: 600 15px Inter, sans-serif; height: 48px; padding: 0 22px; border: 2px solid #ebe9e9; border-radius: 6px; background: {{burnBg}}; color: #0a0a0a; box-shadow: 4px 4px 0 #ebe9e9; cursor: pointer">{{burnLabel}}</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 32px; margin-top: 48px">
+        <div style="flex: 1 1 480px; min-width: 0; border: 2px solid #2e2e2e; border-radius: 10px; padding: 28px; min-height: 300px; box-sizing: border-box">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em; color: #9a979a">TYPICAL AI CHAT</div>
+          <p style="margin: 18px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 22px; color: #9a979a">› what needs me today?</p>
+          <sc-if value="{{notBurned}}" hint-placeholder-val="{{ true }}">
+            <p style="margin: 14px 0 0; font-size: 15px; line-height: 24px; color: #ebe9e9">Sure! Here's a summary of what needs your attention today. First, Maya has requested your review on pull request #412 in acme/api, titled "Refactor auth middleware", which appears to block release 1.4. Second, Alex Kim emailed about the contract terms and is waiting on your sign-off for clause 4.2 before Friday. Third, you have a calendar conflict at 3:00 PM between the design review and your 1:1 with Sam. You may want to open each app to take action…</p>
+          </sc-if>
+          <sc-if value="{{burned}}" hint-placeholder-val="{{ false }}">
+            <div style="display: grid; grid-template-columns: repeat(16, 14px); gap: 4px; margin-top: 24px" aria-hidden="true"><sc-for list="{{ash}}" as="a" hint-placeholder-count="20"><i style="{{a.style}}"></i></sc-for></div>
+            <p style="margin: 18px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9a979a">412 words → 0. Burned.</p>
+          </sc-if>
+        </div>
+        <div style="flex: 1 1 480px; min-width: 0; background: #ebe9e9; color: #0a0a0a; border: 2px solid #ebe9e9; border-radius: 10px; padding: 28px; box-sizing: border-box; box-shadow: 8px 8px 0 #a56cfe">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em; color: #5e5b5e">ACTIONBOX</div>
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 18px">
+            <sc-for list="{{demoRows}}" as="r" hint-placeholder-count="3">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 10px; padding: 12px 14px; opacity: {{r.opacity}}">
+                <img src="{{r.logo}}" alt="" style="width: 24px; height: 24px">
+                <div style="flex: 1 1 200px; min-width: 0"><div style="font-weight: 600; font-size: 15px">{{r.title}}</div><div style="font-size: 13px; color: #5e5b5e">{{r.sub}}</div></div>
+                <span style="display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 2px solid #0a0a0a; border-radius: 6px; background: {{r.btnBg}}; font-weight: 600; font-size: 14px; box-shadow: 3px 3px 0 #0a0a0a">{{r.action}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <p style="margin: 18px 0 0; font-size: 13px; color: #5e5b5e">Rendered live with OpenUI. Every button really acts through Composio.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" style="max-width: 1440px; margin: 0 auto; padding: 96px 48px; box-sizing: border-box">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em">● HOW IT WORKS</div>
+    <h2 style="margin: 16px 0 48px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: clamp(40px, 5vw, 64px); line-height: .95; letter-spacing: -0.04em">Connect. Extract. Burn.</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px">
+      <!-- 01 Connect -->
+      <div style="background: #ffffff; border: 2px solid #0a0a0a; border-radius: 10px; box-shadow: 4px 4px 0 #0a0a0a; overflow: hidden; display: flex; flex-direction: column">
+        <div aria-hidden="true" style="position: relative; height: 220px; background: #ebe9e9; border-bottom: 2px solid #0a0a0a">
+          <svg viewBox="0 0 400 220" width="100%" height="220" preserveAspectRatio="xMidYMid meet" style="position: absolute; inset: 0">
+            <path d="M92 50 C 180 50, 180 110, 262 110" fill="none" stroke="#0a0a0a" stroke-width="7"></path><path class="cable" d="M92 50 C 180 50, 180 110, 262 110" fill="none" stroke="#d0f500" stroke-width="2.5"></path>
+            <path d="M92 110 H 262" fill="none" stroke="#0a0a0a" stroke-width="7"></path><path class="cable" d="M92 110 H 262" fill="none" stroke="#d0f500" stroke-width="2.5"></path>
+            <path d="M92 170 C 180 170, 180 110, 262 110" fill="none" stroke="#0a0a0a" stroke-width="7"></path><path class="cable" d="M92 170 C 180 170, 180 110, 262 110" fill="none" stroke="#d0f500" stroke-width="2.5"></path>
+          </svg>
+          <img src="/_blob/aaf2a371fb827014b1496df207594b3b" alt="" style="position: absolute; left: 12%; top: 26px; width: 48px; height: 48px; padding: 9px; box-sizing: border-box; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 8px; box-shadow: 3px 3px 0 #0a0a0a">
+          <img src="/_blob/33d6ab64ee5fb3d40d742246b6d01e33" alt="" style="position: absolute; left: 12%; top: 86px; width: 48px; height: 48px; padding: 9px; box-sizing: border-box; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 8px; box-shadow: 3px 3px 0 #0a0a0a">
+          <img src="/_blob/6d188f76da06750a069deeef90ceefa5" alt="" style="position: absolute; left: 12%; top: 146px; width: 48px; height: 48px; padding: 9px; box-sizing: border-box; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 8px; box-shadow: 3px 3px 0 #0a0a0a">
+          <img src="/_blob/26c7ac95c9bf9a07469c793683cbb250" alt="" class="bob" style="position: absolute; left: 63%; top: 66px; width: 88px; height: 88px">
+        </div>
+        <div style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+          <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 32px; line-height: 1">01</span>
+          <h3 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 28px; letter-spacing: -0.03em">Connect</h3>
+          <p style="margin: 0; font-size: 15px; line-height: 22px">Sign in to Gmail, GitHub and Google Calendar in one click each. Composio handles the OAuth, and your tokens never touch our servers.</p>
+        </div>
+      </div>
+      <!-- 02 Extract -->
+      <div style="background: #a56cfe; border: 2px solid #0a0a0a; border-radius: 10px; box-shadow: 4px 4px 0 #0a0a0a; overflow: hidden; display: flex; flex-direction: column">
+        <div aria-hidden="true" style="position: relative; height: 220px; background: #ebe9e9; border-bottom: 2px solid #0a0a0a; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 0 20px">
+          <div style="display: flex; flex-direction: column; gap: 8px; width: 132px">
+            <sc-for list="{{inboxNoise}}" as="n" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 5px; opacity: {{n.op}}"><i style="width: 10px; height: 10px; background: {{n.c}}; flex: none"></i><i style="height: 4px; flex: 1; background: {{n.bar}}"></i></div></sc-for>
+          </div>
+          <svg width="44" height="44" viewBox="0 0 10 10" shape-rendering="crispEdges"><path fill="#0a0a0a" d="M0 4h6v2h-6zM5 2h1v6h-1zM6 3h1v4h-1zM7 4h1v2h-1zM3 3h1v1h-1z"></path></svg>
+          <div style="display: flex; flex-direction: column; gap: 10px; width: 140px">
+            <div class="drop" style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; background: #d0f500; border: 2px solid #0a0a0a; border-radius: 6px; box-shadow: 3px 3px 0 #0a0a0a; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700"><img src="/_blob/33d6ab64ee5fb3d40d742246b6d01e33" alt="" style="width: 16px; height: 16px">REVIEW #412</div>
+            <div class="drop" style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 6px; box-shadow: 3px 3px 0 #0a0a0a; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; animation-delay: .4s"><img src="/_blob/aaf2a371fb827014b1496df207594b3b" alt="" style="width: 16px; height: 16px">REPLY ALEX</div>
+          </div>
+        </div>
+        <div style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+          <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 32px; line-height: 1">02</span>
+          <h3 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 28px; letter-spacing: -0.03em">Extract</h3>
+          <p style="margin: 0; font-size: 15px; line-height: 22px">Actionbox scans the last 7 days and keeps watching. Newsletters and FYIs drop out, and real asks become ranked action items.</p>
+        </div>
+      </div>
+      <!-- 03 Burn -->
+      <div style="background: #d0f500; border: 2px solid #0a0a0a; border-radius: 10px; box-shadow: 4px 4px 0 #0a0a0a; overflow: hidden; display: flex; flex-direction: column">
+        <div aria-hidden="true" style="position: relative; height: 220px; background: #ebe9e9; border-bottom: 2px solid #0a0a0a; overflow: hidden">
+          <div style="position: absolute; left: 14%; top: 62px; width: 170px; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 8px; padding: 12px; box-shadow: 5px 5px 0 #a56cfe">
+            <div style="height: 8px; width: 60%; background: #0a0a0a"></div>
+            <div style="height: 6px; width: 85%; background: #cfcccd; margin-top: 8px"></div>
+            <div style="display: flex; gap: 6px; margin-top: 12px"><i style="height: 22px; width: 56px; background: #d0f500; border: 2px solid #0a0a0a; border-radius: 4px"></i><i style="height: 22px; width: 40px; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 4px"></i></div>
+          </div>
+          <sc-for list="{{embers}}" as="e" hint-placeholder-count="14"><i class="ember" style="{{e.style}}"></i></sc-for>
+          <div class="bob" style="position: absolute; right: 12%; top: 40px; width: 56px; height: 56px; background: #d0f500; border: 2px solid #0a0a0a; border-radius: 8px; box-shadow: 5px -5px 0 #a56cfe; display: grid; place-items: center"><svg width="28" height="28" viewBox="0 0 10 10" shape-rendering="crispEdges"><path fill="#0a0a0a" d="M9 1h1v1h-1zM8 2h2v1h-2zM7 3h2v1h-2zM0 4h1v1h-1zM6 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM4 6h2v1h-2zM2 7h3v1h-3zM3 8h1v1h-1z"></path></svg></div>
+        </div>
+        <div style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+          <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 32px; line-height: 1">03</span>
+          <h3 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 28px; letter-spacing: -0.03em">Burn</h3>
+          <p style="margin: 0; font-size: 15px; line-height: 22px">Each item opens as its own screen: reply, approve, RSVP, reschedule. One tap acts in the source app, and the item burns away.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Anatomy + catalogue -->
+  <section id="cards" style="background: #ffffff; border-top: 2px solid #0a0a0a; border-bottom: 2px solid #0a0a0a; padding: 96px 48px">
+    <div style="max-width: 1344px; margin: 0 auto">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em">● ANATOMY OF AN ACTION CARD</div>
+      <h2 style="margin: 16px 0 48px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: clamp(40px, 5vw, 64px); line-height: .95; letter-spacing: -0.04em; max-width: 820px">Not a chat bubble. A screen built for the job.</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+        <div style="flex: 1 1 520px; min-width: 0; position: relative; padding: 0 0 0 56px">
+          <article style="background: #ffffff; border: 2px solid #0a0a0a; border-radius: 10px; box-shadow: 8px 8px 0 #a56cfe">
+            <div style="position: relative; padding: 18px 22px 10px">
+              <span style="position: absolute; left: -58px; top: 18px; width: 30px; height: 30px; background: #d0f500; border: 2px solid #0a0a0a; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px">1</span>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 13px; color: #5e5b5e"><span style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 2px solid #0a0a0a; border-radius: 6px; color: #0a0a0a; font-weight: 500"><img src="/_blob/33d6ab64ee5fb3d40d742246b6d01e33" alt="" style="width: 16px; height: 16px">GitHub</span><span style="height: 22px; padding: 0 10px; border-radius: 999px; border: 1.5px solid #c8161d; background: #f6d3d4; color: #c8161d; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 19px">URGENT</span><span style="flex: 1"></span><span style="font-family: 'JetBrains Mono', monospace">2h ago</span></div>
+            </div>
+            <div style="position: relative; padding: 0 22px 12px">
+              <span style="position: absolute; left: -58px; top: 4px; width: 30px; height: 30px; background: #d0f500; border: 2px solid #0a0a0a; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px">2</span>
+              <h3 style="margin: 0 0 4px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 21px; letter-spacing: -0.015em">Review: refactor auth middleware</h3>
+              <p style="margin: 0; font-size: 14px; color: #5e5b5e">Maya requested your review. It blocks release 1.4.</p>
+            </div>
+            <div style="position: relative; margin: 0 22px; background: #e0dede; border-radius: 6px; padding: 10px 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 20px">
+              <span style="position: absolute; left: -80px; top: 10px; width: 30px; height: 30px; background: #d0f500; border: 2px solid #0a0a0a; display: grid; place-items: center; font-weight: 700; font-size: 13px">3</span>
+              acme/api #412 · <span style="background: #d0f500; padding: 0 3px">+412</span> <span style="color: #c8161d">−90</span><br>✓ test · ✓ lint · ✓ typecheck
+            </div>
+            <div style="position: relative; padding: 12px 22px">
+              <span style="position: absolute; left: -58px; top: 14px; width: 30px; height: 30px; background: #d0f500; border: 2px solid #0a0a0a; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px">4</span>
+              <div style="border: 2px solid #0a0a0a; border-radius: 6px; padding: 8px 12px; font-size: 14px; color: #5e5b5e">Clean split. Ship it once the session test is green.</div>
+            </div>
+            <div style="position: relative; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 22px 16px; border-top: 1px solid #cfcccd">
+              <span style="position: absolute; left: -58px; top: 18px; width: 30px; height: 30px; background: #d0f500; border: 2px solid #0a0a0a; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px">5</span>
+              <span style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 2px solid #0a0a0a; border-radius: 6px; background: #d0f500; box-shadow: 4px 4px 0 #0a0a0a; font-weight: 600">Approve</span>
+              <span style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 2px solid #0a0a0a; border-radius: 6px; background: #ffffff; box-shadow: 4px 4px 0 #0a0a0a; font-weight: 600">Request changes</span>
+              <span style="flex: 1"></span><span style="display: inline-flex; align-items: center; font-size: 14px">Snooze · Open ↗</span>
+            </div>
+          </article>
+        </div>
+        <ol style="flex: 1 1 380px; min-width: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px">
+          <sc-for list="{{anatomy}}" as="an" hint-placeholder-count="5">
+            <li style="display: grid; grid-template-columns: 30px 1fr; gap: 16px; align-items: start; padding-bottom: 18px; border-bottom: 1px solid #cfcccd">
+              <span style="width: 30px; height: 30px; background: #d0f500; border: 2px solid #0a0a0a; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px">{{an.n}}</span>
+              <span><span style="display: block; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 19px; letter-spacing: -0.015em">{{an.t}}</span><span style="display: block; margin-top: 4px; font-size: 14px; line-height: 20px; color: #5e5b5e">{{an.d}}</span></span>
+            </li>
+          </sc-for>
+        </ol>
+      </div>
+
+      <h3 style="margin: 96px 0 32px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 36px; letter-spacing: -0.035em">Six screens for the six things that need you.</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">
+        <sc-for list="{{cardTypes}}" as="t" hint-placeholder-count="6">
+          <div style="background: #ebe9e9; border: 2px solid #0a0a0a; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
+            <div aria-hidden="true" style="height: 132px; border-bottom: 2px solid #0a0a0a; background: #ffffff; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; justify-content: center">
+              <sc-for list="{{t.mini}}" as="m" hint-placeholder-count="3"><div style="display: flex; gap: 6px; align-items: center"><sc-for list="{{m}}" as="b" hint-placeholder-count="3"><i style="{{b}}"></i></sc-for></div></sc-for>
+            </div>
+            <div style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1">
+              <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5e5b5e"><img src="{{t.logo}}" alt="" style="width: 18px; height: 18px">{{t.src}}</div>
+              <h4 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.015em">{{t.name}}</h4>
+              <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5e5b5e">{{t.what}}</p>
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .04em; margin-top: auto; padding-top: 10px; border-top: 1px solid #cfcccd">{{t.actions}}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- Integrations -->
+  <section id="apps" style="background: #a56cfe; border-bottom: 2px solid #0a0a0a; padding: 0 48px">
+    <div style="max-width: 1344px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+      <div style="flex: 1 1 380px; min-width: 0; padding: 72px 0">
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em">● INTEGRATIONS</div>
+        <h2 style="margin: 16px 0 20px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: clamp(40px, 4.4vw, 60px); line-height: .95; letter-spacing: -0.04em">One box. Every app you already live in.</h2>
+        <p style="margin: 0; max-width: 440px; font-size: 16px; line-height: 24px">Gmail, GitHub and Google Calendar work today. Slack, Linear and Notion are next, and Composio's catalogue of 1,000+ toolkits means any app can become a source of action items.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px">
+          <span style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; background: #d0f500; border: 2px solid #0a0a0a; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700">3 LIVE</span>
+          <span style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; background: #ffffff; border: 2px solid #0a0a0a; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700">3 NEXT</span>
+          <span style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; background: #0a0a0a; color: #ebe9e9; border: 2px solid #0a0a0a; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700">1,000+ VIA COMPOSIO</span>
+        </div>
+      </div>
+      <div aria-hidden="true" style="flex: 1 1 560px; min-width: 0; height: 520px; overflow: hidden; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+        <sc-for list="{{logoCols}}" as="col" hint-placeholder-count="4">
+          <div style="overflow: hidden">
+            <div class="{{col.cls}}" style="display: flex; flex-direction: column; gap: 16px; padding-top: {{col.pad}}">
+              <sc-for list="{{col.items}}" as="lg" hint-placeholder-count="6">
+                <div style="aspect-ratio: 1; background: {{lg.bg}}; border: 2px solid #0a0a0a; border-radius: 12px; box-shadow: 4px 4px 0 #0a0a0a; display: grid; place-items: center; position: relative">
+                  <img src="{{lg.src}}" alt="" style="width: 46%; height: 46%">
+                  <sc-if value="{{lg.live}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 6px; top: 6px; height: 16px; padding: 0 5px; background: #ffffff; border: 1.5px solid #0a0a0a; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; line-height: 14px">LIVE</span></sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" style="max-width: 1440px; margin: 0 auto; padding: 96px 48px; box-sizing: border-box">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em">● PRICING</div>
+    <h2 style="margin: 16px 0 48px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: clamp(40px, 5vw, 64px); line-height: .95; letter-spacing: -0.04em">Free until it's a habit.</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px">
+      <sc-for list="{{plans}}" as="pl" hint-placeholder-count="3">
+        <div style="background: #ffffff; border: 2px solid #0a0a0a; border-radius: 10px; padding: 28px; box-shadow: {{pl.shadow}}; display: flex; flex-direction: column; gap: 14px">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em">{{pl.name}}</span>
+          <span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 56px; line-height: 1; letter-spacing: -0.04em">{{pl.price}}<span style="font-size: 16px; letter-spacing: 0; font-family: Inter, sans-serif; font-weight: 500"> {{pl.per}}</span></span>
+          <p style="margin: 0; font-size: 15px; line-height: 22px; white-space: pre-line">{{pl.features}}</p>
+          <a href="Dashboard.dc.html" class="btn" style="margin-top: auto; display: inline-flex; justify-content: center; align-items: center; height: 44px; border: 2px solid #0a0a0a; border-radius: 6px; background: {{pl.btnBg}}; color: #0a0a0a; font-weight: 600; text-decoration: none; box-shadow: 4px 4px 0 #0a0a0a">{{pl.cta}}</a>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- Final CTA + footer -->
+  <section style="background: #0a0a0a; color: #ebe9e9; padding: 112px 48px 48px">
+    <div style="max-width: 1344px; margin: 0 auto">
+      <div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end">
+        <div style="flex: 1 1 520px; min-width: 0">
+          <h2 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: clamp(56px, 8vw, 128px); line-height: .9; letter-spacing: -0.05em">All burned<br>down.</h2>
+          <p style="margin: 24px 0 0; max-width: 420px; font-size: 16px; line-height: 24px; color: #9a979a">Connect three apps, clear your first item in under 30 seconds, and keep the field empty.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 28px; margin-top: 32px; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 500; letter-spacing: .06em">
+            <a href="Dashboard.dc.html" style="color: #d0f500; text-decoration: none">[ CONNECT YOUR APPS ]</a>
+            <a href="Dashboard.dc.html" style="color: #ebe9e9; text-decoration: none">[ TRY THE DEMO ]</a>
+          </div>
+        </div>
+        <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <div style="border: 2px solid #ebe9e9; border-radius: 10px; overflow: hidden">
+            <div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #2e2e2e; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em"><i style="width: 8px; height: 8px; background: #d0f500"></i>BURN LOG · LIVE<span style="flex: 1"></span><span style="color: #9a979a">TODAY</span></div>
+            <sc-for list="{{burnLog}}" as="bl" hint-placeholder-count="5">
+              <div style="display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 11px 16px; border-bottom: 1px solid #1f1f1f; font-size: 14px">
+                <img src="{{bl.logo}}" alt="" style="width: 18px; height: 18px; background: #ebe9e9; border-radius: 4px; padding: 2px">
+                <span>{{bl.t}}</span>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9a979a">{{bl.at}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+            <div style="background: #d0f500; color: #0a0a0a; border: 2px solid #ebe9e9; border-radius: 10px; padding: 12px 14px"><div style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 28px; line-height: 1">47</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 6px">BURNED / WEEK</div></div>
+            <div style="background: #a56cfe; color: #0a0a0a; border: 2px solid #ebe9e9; border-radius: 10px; padding: 12px 14px"><div style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 28px; line-height: 1">1.4s</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 6px">TO FIRST CARD</div></div>
+            <div style="border: 2px solid #ebe9e9; border-radius: 10px; padding: 12px 14px"><div style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 28px; line-height: 1">0</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 6px; color: #9a979a">TABS OPENED</div></div>
+          </div>
+        </div>
+      </div>
+
+      <footer style="display: flex; flex-wrap: wrap; gap: 40px; margin-top: 96px; padding-top: 40px; border-top: 1px solid #2e2e2e">
+        <div style="flex: 2 1 280px; display: flex; flex-direction: column; gap: 14px">
+          <span style="display: flex; align-items: center; gap: 10px"><img src="/_blob/26c7ac95c9bf9a07469c793683cbb250" alt="" style="width: 32px; height: 32px; background: #ebe9e9; border-radius: 6px; padding: 2px"><span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.04em">actionbox</span></span>
+          <span style="font-size: 14px; line-height: 20px; color: #9a979a; max-width: 280px">Every to-do from every app, as an interface you can act on.</span>
+        </div>
+        <sc-for list="{{footCols}}" as="fc" hint-placeholder-count="3">
+          <div style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em; color: #9a979a">{{fc.h}}</span>
+            <sc-for list="{{fc.links}}" as="lk" hint-placeholder-count="4"><a href="#" style="color: #ebe9e9; text-decoration: none; font-size: 14px">{{lk}}</a></sc-for>
+          </div>
+        </sc-for>
+      </footer>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: 40px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9a979a">
+        <span>© 2026 actionbox</span><span>Built with OpenUI + Composio · Burn The Chat buildathon</span>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6250}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { burned: false }; }
+  renderVals() {
+    var L = {
+      gmail: '/_blob/aaf2a371fb827014b1496df207594b3b', github: '/_blob/33d6ab64ee5fb3d40d742246b6d01e33', gcal: '/_blob/6d188f76da06750a069deeef90ceefa5',
+      slack: '/_blob/98bbbfec399c7c9516b715078aac91ef', linear: '/_blob/8023b048e2159465518398217eff41cd', notion: '/_blob/658c4bf6603bdffe48883f83708651b4',
+      jira: '/_blob/b6b2ee8826de843c40d0604da0cba117', drive: '/_blob/2f182b9540f6741ebc6d6b69f6d461bd', discord: '/_blob/32048c77395731190d1c716f0f08b421',
+      figma: '/_blob/8dcba773bb64551e2c096a3f2f37d87b', trello: '/_blob/c62a621d1ab027b7865a337c333c75a2', asana: '/_blob/8dfa3f461ad33aa8930700a57752e5d8',
+      hubspot: '/_blob/f3d87ab48d083ac7c56977c32faa8af4', zoom: '/_blob/bea193221eb6e8c2c5d5267d2b98017b', outlook: '/_blob/4c803b703e4aabb8bb1f9e9262ddf801',
+      meet: '/_blob/90ad187f5fbda67b6377d633ee864939', sheets: '/_blob/7544b807f6eb45823d1c6ee51ec81fbd', stripe: '/_blob/c1a0d89dbdc1c8b064d76a2bc626c9d4',
+      sentry: '/_blob/67ef0350ecd1ad95d285912dbf29cbba', gitlab: '/_blob/a083653b6d7b213bc64a3392b815e3bf', clickup: '/_blob/f35307749faacea9bfbcc7e6fcb6a37d',
+      airtable: '/_blob/4d518391825561f915aed46315b1fccc', salesforce: '/_blob/ee32b83b7a1e3b1b11ab8056d5480f4d', teams: '/_blob/75908c4eee609f9f5eab69870187293c'
+    };
+    var seed = 11;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var cols = 60, rows = 10, cells = [];
+    for (var x = 0; x < cols; x++) {
+      var t = x / cols, h = Math.max(1, Math.round(1 + t * 6 + rnd() * 2.4 + (t > 0.55 ? 1 : 0)));
+      for (var y = 0; y < rows; y++) {
+        var fb = rows - y, on = false;
+        if (fb <= h) on = rnd() > 0.07 || fb <= 2 || (t > 0.62 && fb <= 4);
+        else if (fb <= h + 2) on = rnd() < 0.28;
+        else on = rnd() < 0.015 + t * 0.03;
+        if (on) cells.push({ style: 'grid-column:' + (x + 1) + ';grid-row:' + (y + 1) + ';animation-delay:' + (0.05 + t * 0.6 + rnd() * 0.5 + (rows - fb) * 0.02).toFixed(2) + 's' });
+      }
+    }
+    var W = '#ffffff', V = '#a56cfe';
+    function tile(bg, logo, text) { return { bg: bg, logo: logo || '', text: text || '' }; }
+    var burned = this.state.burned, ash = [];
+    for (var i = 0; i < 48; i++) { var r = rnd(); ash.push({ style: 'width:14px;height:14px;background:' + (r < 0.5 ? '#2e2e2e' : r < 0.8 ? '#5e5b5e' : r < 0.95 ? '#9a979a' : '#d0f500') + ';opacity:' + (0.3 + rnd() * 0.7).toFixed(2) }); }
+    var embers = [];
+    for (var e = 0; e < 14; e++) { var sz = 6 + Math.round(rnd() * 8); embers.push({ style: 'position:absolute;left:' + (30 + rnd() * 30).toFixed(0) + '%;top:' + (70 + rnd() * 70).toFixed(0) + 'px;width:' + sz + 'px;height:' + sz + 'px;background:' + (rnd() < 0.3 ? '#a56cfe' : '#0a0a0a') + ';--dx:' + (40 + rnd() * 90).toFixed(0) + 'px;--dy:-' + (40 + rnd() * 80).toFixed(0) + 'px;animation-delay:-' + (rnd() * 2.4).toFixed(2) + 's' }); }
+    function bar(w, c, hgt) { return 'display:block;height:' + (hgt || 8) + 'px;width:' + w + ';background:' + c + ';border-radius:2px'; }
+    function chip(w, c) { return 'display:block;height:22px;width:' + w + ';background:' + c + ';border:2px solid #0a0a0a;border-radius:4px'; }
+    var colsData = [
+      [{ src: L.gmail, live: true }, { src: L.linear }, { src: L.figma }, { src: L.zoom }, { src: L.stripe }, { src: L.trello }],
+      [{ src: L.github, live: true }, { src: L.notion }, { src: L.hubspot }, { src: L.sheets }, { src: L.sentry }, { src: L.airtable }],
+      [{ src: L.gcal, live: true }, { src: L.slack }, { src: L.jira }, { src: L.outlook }, { src: L.gitlab }, { src: L.clickup }],
+      [{ src: L.teams }, { src: L.drive }, { src: L.asana }, { src: L.discord }, { src: L.meet }, { src: L.salesforce }]
+    ];
+    var logoCols = colsData.map(function (items, ci) {
+      var deco = items.map(function (it) { return { src: it.src, live: !!it.live, bg: it.live ? '#d0f500' : '#ffffff' }; });
+      return { items: deco.concat(deco), cls: ci % 2 ? 'up2' : 'up', pad: ci % 2 ? '48px' : '0px' };
+    });
+    return {
+      cells: cells, ash: ash, embers: embers, burned: burned, notBurned: !burned,
+      front: [tile(W, L.gmail), tile(V, '', '+3'), tile(W, L.github), tile(V, L.slack), tile(W, '', '✓'), tile(V, '', '+1'), tile(W, L.linear), tile(V, L.notion), tile(W, '', 'PR')],
+      side: [tile(V, L.gcal), tile(W, '', '+2'), tile(V, '', '✓'), tile(W, L.jira), tile(V, L.figma), tile(W, '', '9:00'), tile(V, '', '+4'), tile(W, L.drive), tile(V, L.zoom)],
+      top: [tile(W, '', '✓'), tile(V, L.gmail), tile('#0a0a0a'), tile(V, L.github), tile(W, '', '+1'), tile(V, L.gcal), tile(W, L.slack), tile(V, '', '#412'), tile(W, '', '✓')],
+      ticker: ['PR #412 APPROVED · 09:12', 'REPLY SENT TO ALEX · 09:14', '1:1 WITH SAM MOVED TO 4:00 · 09:15', 'Q1 PLANNING ACCEPTED · 09:20', 'ISSUE #88 COMMENTED · 09:31', 'NUDGE SENT TO PRIYA · 09:33', 'BACKLOG 12 → 4', 'PR #412 APPROVED · 09:12', 'REPLY SENT TO ALEX · 09:14', '1:1 WITH SAM MOVED TO 4:00 · 09:15', 'Q1 PLANNING ACCEPTED · 09:20', 'ISSUE #88 COMMENTED · 09:31', 'NUDGE SENT TO PRIYA · 09:33', 'BACKLOG 12 → 4'],
+      burnLabel: burned ? 'Bring back the chat' : 'Burn the chat',
+      burnBg: burned ? '#ebe9e9' : '#d0f500',
+      toggleBurn: () => this.setState({ burned: !this.state.burned }),
+      demoRows: [
+        { logo: L.github, title: 'Review: refactor auth middleware', sub: 'acme/api #412 · blocks 1.4', action: 'Approve', btnBg: '#d0f500' },
+        { logo: L.gmail, title: 'Alex needs sign-off on clause 4.2', sub: 'Gmail · draft ready', action: 'Send reply', btnBg: '#a56cfe' },
+        { logo: L.gcal, title: 'Conflict at 3:00 PM', sub: 'Design review × 1:1 Sam', action: 'Move 1:1', btnBg: '#ffffff' }
+      ].map(function (r) { r.opacity = burned ? '1' : '0.35'; return r; }),
+      inboxNoise: [
+        { c: '#c5221f', bar: '#0a0a0a', op: '1' }, { c: '#9a979a', bar: '#cfcccd', op: '0.45' }, { c: '#0a0a0a', bar: '#0a0a0a', op: '1' },
+        { c: '#9a979a', bar: '#cfcccd', op: '0.45' }, { c: '#9a979a', bar: '#cfcccd', op: '0.45' }
+      ],
+      anatomy: [
+        { n: '1', t: 'Source and priority', d: 'Real app logo, a priority word (never colour alone) and how old the ask is.' },
+        { n: '2', t: 'Title and why', d: 'What it is, and one line on why it needs you now.' },
+        { n: '3', t: 'Context well', d: 'Just enough of the source: diff stats and checks, the email thread, or a timeline.' },
+        { n: '4', t: 'Interaction', d: 'The input the job needs: an AI draft with tone, a review box, a slot picker.' },
+        { n: '5', t: 'Action bar', d: 'One primary action that really executes through Composio, plus Snooze and Open.' }
+      ],
+      cardTypes: [
+        { logo: L.gmail, src: 'Gmail', name: 'Reply needed', what: 'Thread preview, an AI draft in your tone, and a send button.', actions: 'SEND · ARCHIVE · SNOOZE',
+          mini: [[bar('40%', '#0a0a0a'), bar('20%', '#cfcccd')], [chip('62px', '#0a0a0a'), chip('62px', '#ffffff'), chip('62px', '#ffffff')], [bar('70%', '#cfcccd', 6)], [chip('86px', '#a56cfe')]] },
+        { logo: L.github, src: 'GitHub', name: 'Review requested', what: 'Diff stats, checks and changed files with a review box.', actions: 'APPROVE · REQUEST CHANGES',
+          mini: [[bar('48%', '#d0f500', 12), bar('14%', '#c8161d', 12)], [bar('28%', '#0a0a0a', 6), bar('28%', '#0a0a0a', 6), bar('28%', '#0a0a0a', 6)], [chip('76px', '#d0f500'), chip('96px', '#ffffff')]] },
+        { logo: L.github, src: 'GitHub', name: 'Issue assigned', what: 'Labels, context and a quick comment or close.', actions: 'COMMENT · CLOSE · REASSIGN',
+          mini: [[chip('44px', '#e3d3ff'), chip('56px', '#ffffff')], [bar('80%', '#cfcccd', 6)], [bar('60%', '#cfcccd', 6)], [chip('80px', '#a56cfe'), chip('64px', '#ffffff')]] },
+        { logo: L.gcal, src: 'Google Calendar', name: 'Meeting invite', what: 'Who, when, and what it overlaps, at a glance.', actions: 'ACCEPT · DECLINE · MAYBE',
+          mini: [[bar('18%', '#e0dede', 26), bar('18%', '#a56cfe', 26), bar('18%', '#e0dede', 26), bar('18%', '#e0dede', 26)], [chip('64px', '#d0f500'), chip('64px', '#ffffff'), chip('52px', '#ffffff')]] },
+        { logo: L.gcal, src: 'Google Calendar', name: 'Conflict detected', what: 'A timeline of the clash and free slots to move into.', actions: 'MOVE · DECLINE ONE',
+          mini: [[bar('20%', 'transparent'), bar('46%', '#a56cfe', 16)], [bar('34%', 'transparent'), bar('26%', '#c8161d', 16)], [chip('52px', '#ffffff'), chip('52px', '#d0f500'), chip('52px', '#ffffff')]] },
+        { logo: L.gmail, src: 'Gmail', name: 'Follow-up due', what: 'Who you are waiting on, plus a one-tap nudge.', actions: 'SEND NUDGE · DONE',
+          mini: [[bar('22px', '#0a0a0a', 22), bar('50%', '#cfcccd', 6)], [bar('22px', '#e0dede', 22), bar('36%', '#cfcccd', 6)], [chip('96px', '#a56cfe')]] }
+      ],
+      logoCols: logoCols,
+      plans: [
+        { name: 'FREE', price: '$0', per: 'forever', features: '2 connected apps\n50 action items a month\nDaily sync', cta: 'Start free', btnBg: '#ffffff', shadow: '4px 4px 0 #0a0a0a' },
+        { name: 'PRO', price: '$12', per: 'per user / month', features: 'Unlimited apps\nReal-time triggers and push\nAI drafts and snooze rules', cta: 'Go Pro', btnBg: '#d0f500', shadow: '8px 8px 0 #a56cfe' },
+        { name: 'TEAM', price: '$20', per: 'per user / month', features: 'Everything in Pro\nShared queues and delegation\nAdmin controls', cta: 'Talk to us', btnBg: '#a56cfe', shadow: '4px 4px 0 #0a0a0a' }
+      ],
+      burnLog: [
+        { logo: L.github, t: 'Approved PR #412, refactor auth middleware', at: '09:12' },
+        { logo: L.gmail, t: 'Replied to Alex: clause 4.2 confirmed', at: '09:14' },
+        { logo: L.gcal, t: 'Moved 1:1 with Sam to 4:00 PM', at: '09:15' },
+        { logo: L.gcal, t: 'Accepted Q1 planning kickoff', at: '09:20' },
+        { logo: L.gmail, t: 'Nudged Priya about the vendor quote', at: '09:33' }
+      ],
+      footCols: [
+        { h: 'PRODUCT', links: ['Inbox', 'Action cards', 'Ask actionbox', 'Pricing'] },
+        { h: 'INTEGRATIONS', links: ['Gmail', 'GitHub', 'Google Calendar', 'Slack (soon)'] },
+        { h: 'BUILD', links: ['Docs', 'OpenUI', 'Composio', 'GitHub repo'] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

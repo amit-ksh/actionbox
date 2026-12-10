@@ -1,0 +1,23 @@
+# secrets: never commit
+.env
+.env*
+!.env.example
+.secrets/
+
+# deps / build
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Amplify Gen 3 local state
+.amplify/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+!docs/proof/*.log

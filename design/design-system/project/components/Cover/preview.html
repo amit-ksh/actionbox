@@ -1,0 +1,71 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Actionbox</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--paper); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .violet { fill:var(--violet); }
+  .lime { fill:var(--lime); }
+  .ink { fill:var(--ink); }
+  .face { fill:var(--surface); }
+  .edge { stroke:var(--line); stroke-width:var(--stroke-bold); }
+  .tile { rx:var(--radius-md); }
+  .px { fill:var(--ink); }
+  .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font-family:var(--font-display); font-size:80px; line-height:.92; font-weight:600; letter-spacing:-.045em; color:var(--ink); }
+  .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      violet slab 144×192 with ink cube-side offset (shadow-violet idea inverted) · surface face 120×120 edged in line · lime lifted tile 72×72 (the logo's done-tile) · ink slab 96×264 bleeding off the right — ≈35% of 960×288
+  arrangement one tall violet slab with satellites, the lime tile lifted up-right above the face like the logo; ink slab bleeds off right and top
+  pattern     pixel skyline from "the pixel field … rising from the bottom edge": 24px (space-6) square ink blocks stepping up toward the right, a few loose above
+  scales      sides in space-6 multiples; pixel pitch space-6; tile corners radius-md; outline stroke-bold
+-->
+<rect class="ink" x="24" y="72" width="144" height="192" rx="10"/>
+<rect class="violet edge tile" x="16" y="64" width="144" height="192"/>
+<rect class="face edge tile" x="192" y="112" width="120" height="120"/>
+<rect class="lime edge" x="264" y="40" width="72" height="72" rx="6"/>
+<rect class="ink" x="384" y="-12" width="120" height="276"/>
+<rect class="px" x="168" y="264" width="24" height="24"/>
+<rect class="px" x="192" y="240" width="24" height="24"/>
+<rect class="px" x="192" y="264" width="24" height="24"/>
+<rect class="px" x="216" y="264" width="24" height="24"/>
+<rect class="px" x="240" y="240" width="24" height="24"/>
+<rect class="px" x="240" y="264" width="24" height="24"/>
+<rect class="px" x="264" y="264" width="24" height="24"/>
+<rect class="px" x="288" y="240" width="24" height="24"/>
+<rect class="px" x="288" y="264" width="24" height="24"/>
+<rect class="px" x="312" y="216" width="24" height="24"/>
+<rect class="px" x="312" y="240" width="24" height="24"/>
+<rect class="px" x="312" y="264" width="24" height="24"/>
+<rect class="px" x="336" y="192" width="24" height="24"/>
+<rect class="px" x="336" y="240" width="24" height="24"/>
+<rect class="px" x="336" y="264" width="24" height="24"/>
+<rect class="px" x="360" y="216" width="24" height="24"/>
+<rect class="px" x="360" y="240" width="24" height="24"/>
+<rect class="px" x="360" y="264" width="24" height="24"/>
+<rect class="px" x="360" y="144" width="24" height="24"/>
+<rect class="px" x="336" y="120" width="24" height="24"/>
+<rect class="px" x="192" y="40" width="24" height="24"/>
+<rect class="px" x="216" y="16" width="24" height="24"/>
+<rect class="px" x="168" y="24" width="24" height="24"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Actionbox</h1>
+<p class="tag">Every to-do from every app, as an interface you can act on.</p>
+</div>
+</div>
+</body>
+</html>
