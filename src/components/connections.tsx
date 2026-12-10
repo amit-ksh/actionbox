@@ -40,9 +40,18 @@ export function Connections({ from, connectedParam }: { from: "connections" | "o
     if (demo) { toast({ text: "Demo apps are already connected. Sign up to use your own." }); return; }
     setBusy(toolkit);
     try {
-      const { redirectUrl } = await api<{ redirectUrl: string | null }>("/api/connect", { method: "POST", body: JSON.stringify({ toolkit, from }) });
+      const { redirectUrl, alreadyConnected } = await api<{ redirectUrl: string | null; alreadyConnected?: boolean }>("/api/connect", { method: "POST", body: JSON.stringify({ toolkit, from }) });
       if (redirectUrl && /^https:\/\//.test(redirectUrl)) window.location.assign(redirectUrl);
-      else { await refetch(); setBusy(null); }
+      else {
+        await refetch();
+        setBusy(null);
+        if (alreadyConnected) {
+          toast({ text: `${SOURCE_NAME[toolkit]} is already connected. Syncing now.` });
+          await syncAll([toolkit], setSyncing);
+          await refetch();
+          qc.invalidateQueries({ queryKey: FEED_KEY });
+        }
+      }
     } catch (e) {
       toast({ kind: "error", text: (e as Error).message });
       setBusy(null);

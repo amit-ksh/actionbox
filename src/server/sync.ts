@@ -96,5 +96,7 @@ export async function syncToolkit(userId: string, toolkit: Source, deadlineMs = 
     .returning({ id: actionItems.id });
 
   await d.update(connections).set({ lastSyncAt: new Date() }).where(and(eq(connections.userId, userId), eq(connections.toolkit, toolkit)));
-  return { toolkit, fetched: events.length, kept, dropped, unchanged, closed: closedRows.length, provider, ms: Date.now() - t0 };
+  const result = { toolkit, fetched: events.length, kept, dropped, unchanged, closed: closedRows.length, provider, ms: Date.now() - t0 };
+  console.log(`sync ${toolkit}: fetched=${result.fetched} kept=${kept} dropped=${dropped} unchanged=${unchanged} closed=${result.closed} provider=${provider} ${result.ms}ms`);
+  return result;
 }

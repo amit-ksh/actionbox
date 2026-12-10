@@ -48,9 +48,29 @@ async function authConfigFor(toolkit: Source): Promise<string> {
   return id;
 }
 
-export async function authorize(userId: string, toolkit: Source, callbackUrl: string) {
-  const req = await composio().connectedAccounts.link(userId, await authConfigFor(toolkit), { callbackUrl });
-  return { id: req.id, redirectUrl: req.redirectUrl ?? null };
+/**
+ * Connects one toolkit. If the user already has an ACTIVE account for it at Composio, no new link is
+ * made (link() would throw ComposioMultipleConnectedAccountsError) and `alreadyConnected` is true.
+ */
+export async function authorize(
+  userId: string,
+  toolkit: Source,
+  callbackUrl: string,
+): Promise<{ id: string; redirectUrl: string | null; alreadyConnected: boolean }> {
+  const active = async () => (await listAccounts(userId)).find((a) => a.toolkit === toolkit && a.status === "ACTIVE");
+  const existing = await active();
+  if (existing) return { id: existing.id, redirectUrl: null, alreadyConnected: true };
+  try {
+    const req = await composio().connectedAccounts.link(userId, await authConfigFor(toolkit), { callbackUrl });
+    return { id: req.id, redirectUrl: req.redirectUrl ?? null, alreadyConnected: false };
+  } catch (err) {
+    // Became active between the list and the link (e.g. a second tab): treat as connected.
+    if ((err as { code?: string }).code === "TS-SDK::MULTIPLE_CONNECTED_ACCOUNTS") {
+      const now = await active();
+      if (now) return { id: now.id, redirectUrl: null, alreadyConnected: true };
+    }
+    throw err;
+  }
 }
 
 export type RemoteAccount = { id: string; toolkit: string; status: string };

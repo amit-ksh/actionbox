@@ -1,6 +1,7 @@
 import "server-only";
 import type { RawEvent, Source } from "@/lib/schemas";
 import { runTool, SLUGS } from "./composio";
+import { gmailToEvent, latestPerThread } from "./gmail-parse";
 
 // Adapters: source app -> RawEvent[]. Parsing is defensive: Composio responses vary by tool version.
 type Obj = Record<string, unknown>;
@@ -19,9 +20,8 @@ function firstList(data: Obj, keys: string[]): Obj[] {
   return [];
 }
 
-const NEWSLETTER = /(unsubscribe|newsletter|no-?reply|digest|notifications?@|marketing|promo)/i;
-
-/* Gmail: unread or important inbox threads where the last message is not from the user (FR-3). */
+/* Gmail: unread or important inbox threads where the last message is not from the user (FR-3),
+   plus Google Calendar invitation emails (read or not), which become meeting_invite items. */
 export async function fetchGmail(userId: string): Promise<RawEvent[]> {
   let me = "";
   try {
@@ -29,49 +29,81 @@ export async function fetchGmail(userId: string): Promise<RawEvent[]> {
   } catch {
     /* optional */
   }
+  // Without the payload, messageText is empty and only a ~200-char preview comes back: enough to triage.
   const data = await runTool(userId, SLUGS.gmailFetch, {
     user_id: "me",
-    query: "in:inbox (is:unread OR is:important) newer_than:7d -category:promotions -category:social",
+    query: "in:inbox newer_than:7d (is:unread OR is:important OR subject:invitation) -category:promotions -category:social",
     max_results: 25,
     include_payload: false,
     verbose: false,
   });
-  const msgs = firstList(data, ["messages", "emails", "data"]);
-  const byThread = new Map<string, Obj>();
-  for (const m of msgs) {
-    const t = str(m.threadId ?? m.thread_id ?? m.messageId);
-    const prev = byThread.get(t);
-    const ts = Date.parse(str(m.messageTimestamp ?? m.date ?? m.internalDate)) || 0;
-    const pts = prev ? Date.parse(str(prev.messageTimestamp ?? prev.date ?? prev.internalDate)) || 0 : -1;
-    if (!prev || ts >= pts) byThread.set(t, m);
+  if (!Array.isArray(data.messages)) console.warn("gmail: unexpected GMAIL_FETCH_EMAILS shape, keys:", Object.keys(data).join(","));
+  const byThread = latestPerThread(firstList(data, ["messages", "emails", "data"]));
+
+  // Invitation emails: re-fetch those few with the payload for the calendar part and the event link.
+  const inviteIds = new Set([...byThread.values()].filter((m) => /^(updated )?invitation/i.test(str(m.subject))).map((m) => str(m.messageId)));
+  if (inviteIds.size) {
+    try {
+      const full = await runTool(userId, SLUGS.gmailFetch, {
+        user_id: "me",
+        query: "in:inbox newer_than:7d subject:invitation",
+        max_results: 10,
+        include_payload: true,
+        verbose: true,
+      });
+      for (const m of firstList(full, ["messages", "emails", "data"])) {
+        if (!inviteIds.has(str(m.messageId))) continue;
+        const t = str(m.threadId ?? m.messageId);
+        if (byThread.has(t)) byThread.set(t, { ...byThread.get(t), messageText: m.messageText, attachmentList: m.attachmentList, payload: m.payload });
+      }
+    } catch (err) {
+      console.error("gmail: invite detail fetch failed:", String((err as Error).message).slice(0, 160));
+    }
   }
+
   const out: RawEvent[] = [];
-  for (const [threadId, m] of byThread) {
-    const sender = str(m.sender ?? m.from);
-    if (me && sender.toLowerCase().includes(me)) continue; // last message is mine
-    const subject = str(m.subject ?? o(m.preview).subject) || "(no subject)";
-    const body = str(m.messageText ?? o(m.preview).body ?? m.snippet);
-    const messageId = str(m.messageId ?? m.id);
-    const at = new Date(Date.parse(str(m.messageTimestamp ?? m.date)) || Date.now()).toISOString();
-    const fromName = sender.replace(/<.*>/, "").replace(/"/g, "").trim() || sender;
-    const fromEmail = (sender.match(/<([^>]+)>/)?.[1] ?? sender).trim();
-    out.push({
-      source: "gmail",
-      externalId: threadId,
-      title: subject,
-      body: clip(body),
-      url: `https://mail.google.com/mail/u/0/#inbox/${threadId}`,
-      people: [fromName],
-      at,
-      hint: NEWSLETTER.test(sender + " " + body.slice(0, 500)) ? undefined : "reply_needed",
-      meta: {
-        threadId, messageId, from: fromName, fromEmail, subject,
-        labels: list(m.labelIds).map(str),
-        messages: [{ from: fromName, at: at.slice(11, 16), snippet: clip(body.replace(/\s+/g, " "), 280) }],
-      },
-    });
+  for (const m of byThread.values()) {
+    const e = gmailToEvent(m, me);
+    if (!e) continue;
+    if (e.hint === "meeting_invite") {
+      const resolved = await resolveInvite(userId, e);
+      if (!resolved) continue;
+    }
+    out.push(e);
   }
   return out;
+}
+
+/**
+ * Looks up an invite email's event on the user's calendar (read-only). Found: RSVP works through
+ * GOOGLECALENDAR_PATCH_EVENT, so meta.eventId is set; already answered -> drop; within the calendar
+ * adapter's 14-day window -> drop (the calendar item owns it). Not found (Google does not add invites
+ * from unknown senders) or Calendar not connected: keep it without eventId, the card opens Gmail instead.
+ */
+async function resolveInvite(userId: string, e: RawEvent): Promise<boolean> {
+  const id = str(e.meta.inviteEventId);
+  if (!id) return true;
+  try {
+    const data = await runTool(userId, SLUGS.calList, { calendarId: "primary", iCalUID: `${id}@google.com`, showHiddenInvitations: true, maxResults: 1 });
+    const ev = firstList(data, ["items", "events", "data"])[0];
+    if (!ev) return true;
+    const mine = list(ev.attendees).find((a) => a.self === true);
+    const status = str(mine?.responseStatus ?? "needsAction");
+    const start = str(o(ev.start).dateTime ?? o(ev.start).date);
+    if (status !== "needsAction") return false;
+    if (Date.parse(start) - Date.now() < 14 * 86_400_000 && o(ev.start).dateTime) return false;
+    Object.assign(e.meta, {
+      eventId: str(ev.id),
+      start,
+      end: str(o(ev.end).dateTime ?? o(ev.end).date),
+      attendees: list(ev.attendees).map((a) => str(a.displayName ?? a.email)).filter(Boolean).slice(0, 8),
+      location: str(ev.location) || undefined,
+    });
+    e.at = start || e.at;
+  } catch (err) {
+    console.warn("gmail: invite calendar lookup failed:", String((err as Error).message).slice(0, 160));
+  }
+  return true;
 }
 
 /* GitHub: open PRs requesting my review, and open issues assigned to me. */
@@ -141,6 +173,7 @@ export async function fetchCalendar(userId: string): Promise<RawEvent[]> {
     singleEvents: true,
     orderBy: "startTime",
     maxResults: 100,
+    showHiddenInvitations: true,
   });
   const events = firstList(data, ["items", "events", "data"]).map((e) => {
     const me = list(e.attendees).find((a) => a.self === true);

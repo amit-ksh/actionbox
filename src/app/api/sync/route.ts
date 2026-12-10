@@ -24,6 +24,7 @@ export const POST = withUser(async (user, req) => {
     try {
       results.push(await syncToolkit(user.id, c.toolkit));
     } catch (err) {
+      console.error(`sync ${c.toolkit} failed: ${String((err as Error).message).slice(0, 200)}`);
       results.push({ toolkit: c.toolkit, error: (err as Error).message });
     }
   }

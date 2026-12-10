@@ -39,7 +39,13 @@ export function assertIdsMatch(action: CardAction, item: FeedItem) {
       if (item.source !== "github") throw new ActionError("Not a GitHub item", 403);
       need("owner"); need("repo"); need("number");
       break;
-    case "RSVP":
+    case "RSVP": {
+      // Invites come from Calendar, or from a Gmail invitation email whose event the adapter found on the calendar.
+      if (item.source !== "googlecalendar" && item.type !== "meeting_invite") throw new ActionError("Not a calendar item", 403);
+      const ok = [m.eventId, m.otherEventId].filter(Boolean).map(String);
+      if (!ok.includes(String(p.eventId))) throw new ActionError("eventId does not match this item", 403);
+      break;
+    }
     case "MoveEvent": {
       if (item.source !== "googlecalendar") throw new ActionError("Not a calendar item", 403);
       const ok = [m.eventId, m.otherEventId].filter(Boolean).map(String);

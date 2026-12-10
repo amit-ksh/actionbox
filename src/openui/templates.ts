@@ -113,11 +113,23 @@ function conflict(item: FeedItem) {
 function invite(item: FeedItem) {
   const m = item.meta;
   const id = lit(item.id), ev = lit(s(m.eventId));
+  const event = `event = EventCard(${lit(item.title.replace(/^Invite:\s*/i, ""))}, ${lit(s(m.start, item.dueAt ?? ""))}, ${lit(s(m.end, item.dueAt ?? ""))}, ${lit(s(m.organizer))}, ${lit(arr(m.attendees))}${m.location ? `, ${lit(m.location)}` : ""})`;
+  // A Gmail invite whose event is not on the user's calendar has no eventId: answer it in the app.
+  if (!s(m.eventId)) {
+    return [
+      "root = Card(header, body, bar)",
+      header(item),
+      "body = Section([event])",
+      event,
+      `done = ActionButton("Mark done", @MarkDone({itemId: ${id}}), "primary")`,
+      bar(item, "done", []),
+    ].join("\n");
+  }
   return [
     "root = Card(header, body, bar)",
     header(item),
     "body = Section([event])",
-    `event = EventCard(${lit(item.title.replace(/^Invite:\s*/i, ""))}, ${lit(s(m.start, item.dueAt ?? ""))}, ${lit(s(m.end, item.dueAt ?? ""))}, ${lit(s(m.organizer))}, ${lit(arr(m.attendees))}${m.location ? `, ${lit(m.location)}` : ""})`,
+    event,
     `accept = ActionButton("Accept", @RSVP({itemId: ${id}, eventId: ${ev}, response: "accepted"}), "primary", "Accept this invite?")`,
     `decline = ActionButton("Decline", @RSVP({itemId: ${id}, eventId: ${ev}, response: "declined"}), "secondary", "Decline this invite?")`,
     `maybe = ActionButton("Maybe", @RSVP({itemId: ${id}, eventId: ${ev}, response: "tentative"}), "secondary")`,
