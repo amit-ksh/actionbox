@@ -1,0 +1,74 @@
+/* Composer: the "Do" command bar, its @app picker, the recorder and the editable proposal fields.
+   Design tokens only (design/design-system/project/tokens.json). Violet is a fill, never text. */
+
+.ab-topbar .ab-do-wrap { flex: 1 1 100%; order: 10; }
+.ab-do-wrap { position: relative; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+
+.ab-do { display: flex; align-items: center; gap: var(--space-3); height: 52px; padding: 0 6px 0 var(--space-4); background: var(--surface);
+  border: var(--stroke-bold) solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-block); }
+.ab-do:focus-within { background: var(--violet-soft); }
+.ab-do .ab-label { color: var(--ink-muted); }
+.ab-do input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); }
+.ab-do input::placeholder { color: var(--ink-muted); }
+.ab-do.is-recording { background: var(--urgent-soft); border-color: var(--urgent); }
+
+.ab-do-icon { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm);
+  border: var(--stroke-bold) solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; transition: transform var(--dur-fast); }
+.ab-do-icon:hover:not(:disabled) { transform: translate(-1px, -1px); }
+.ab-do-icon:disabled { opacity: .45; cursor: default; }
+.ab-do-icon.is-send { background: var(--violet); color: var(--on-violet); }
+.ab-do-icon.is-stop { background: var(--urgent); color: var(--paper); border-color: var(--urgent); }
+.ab-do-icon:focus-visible, .ab-do-hint:focus-visible, .ab-do-lang select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.ab-rec { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3); font-size: 14px; }
+.ab-rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--urgent); flex: none; animation: ab-pulse 1.2s ease-in-out infinite; }
+.ab-rec-meter { display: inline-flex; align-items: flex-end; gap: 3px; height: 20px; flex: none; }
+.ab-rec-meter i { width: 4px; border-radius: 1px; background: var(--line-soft); }
+.ab-rec-meter i:nth-child(1) { height: 6px; } .ab-rec-meter i:nth-child(2) { height: 9px; } .ab-rec-meter i:nth-child(3) { height: 12px; }
+.ab-rec-meter i:nth-child(4) { height: 16px; } .ab-rec-meter i:nth-child(5) { height: 20px; }
+.ab-rec-meter i.on { background: var(--ink); }
+.ab-rec-time { font-size: 13px; flex: none; }
+.ab-rec-say { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-muted); }
+.ab-rec-busy { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-muted); flex: none; }
+
+.ab-mentions { position: absolute; z-index: 25; top: 58px; left: 0; width: min(420px, 100%); margin: 0; padding: 6px; list-style: none; box-sizing: border-box;
+  background: var(--surface); border: var(--stroke-bold) solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-block); }
+.ab-mention { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 10px; min-height: 40px; padding: 4px 10px; border-radius: var(--radius-xs); cursor: pointer; font-size: 14px; }
+.ab-mention img { width: 20px; height: 20px; background: var(--logo-bg); border-radius: 4px; padding: 1px; box-sizing: border-box; }
+.ab-mention[aria-selected="true"] { background: var(--violet-soft); outline: var(--stroke-bold) solid var(--line); }
+.ab-mention-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ab-mention-name .ab-mono { font-weight: 400; font-size: 12px; }
+.ab-mention-does { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+
+.ab-do-hints { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 12px; }
+.ab-do-hint { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: var(--radius-pill);
+  background: var(--surface); color: var(--ink); font: 500 12px var(--font-sans); cursor: pointer; }
+.ab-do-hint:hover { background: var(--surface-sunk); }
+.ab-do-lang { margin-left: auto; }
+.ab-do-lang select { height: 28px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 500 12px var(--font-mono); padding: 0 6px; }
+.ab-do-msg { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; font-size: 14px; border: var(--stroke-bold) solid var(--line);
+  border-radius: var(--radius-sm); background: var(--surface); }
+.ab-do-msg.is-error { border-color: var(--urgent); background: var(--urgent-soft); }
+.ab-do-msg .ab-btn { margin-left: auto; }
+
+/* Proposal fields (OpenUI compose components) */
+.ab-compose-fields { display: flex; flex-direction: column; gap: 12px; }
+.ab-compose-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.ab-field label { color: var(--ink-muted); }
+.ab-field-hint { font-size: 12px; color: var(--ink-muted); }
+.ab-field-err { font-size: 13px; color: var(--urgent); font-weight: 500; }
+.ab-input[aria-invalid="true"], .ab-textarea[aria-invalid="true"] { border-color: var(--urgent); }
+.ab-input:focus-visible, .ab-textarea:focus-visible, .ab-check input:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+.ab-select { appearance: auto; }
+.ab-check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--ink); cursor: pointer; }
+.ab-check input { width: 18px; height: 18px; accent-color: var(--ink); }
+
+@media (max-width: 860px) {
+  .ab-topbar .ab-do-wrap { order: 4; }
+  .ab-do-lang { margin-left: 0; }
+  .ab-rec-say { display: none; }
+  .ab-mentions { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-rec-dot { animation: none; }
+}

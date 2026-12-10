@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { AppLogo, Logo, MiniField } from "@/components/ui";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MenuButton, useMenuPanel } from "@/components/menu";
+import { AccountMenu } from "@/components/account-menu";
 import { useFeed } from "@/lib/query";
 import { SOURCE_NAME } from "@/lib/feed";
 
@@ -20,7 +21,7 @@ function syncLabel(iso: string | null, status: string) {
 /** Connected apps shown in the sidebar before "+N more". */
 const SIDE_APPS = 5;
 
-export function AppShell({ children, demo, userName }: { children: ReactNode; demo: boolean; userName?: string | null }) {
+export function AppShell({ children, demo, userName, userEmail }: { children: ReactNode; demo: boolean; userName?: string | null; userEmail?: string | null }) {
   const path = usePathname();
   const view = useSearchParams().get("view");
   const { data } = useFeed();
@@ -110,12 +111,7 @@ export function AppShell({ children, demo, userName }: { children: ReactNode; de
               <MiniField blocks={Math.max(0, (stats?.open ?? 7) * 3 + 1 - burnedNow)} />
               <span style={{ fontSize: 13, lineHeight: "18px" }}>Backlog field. Every item you burn removes a block.</span>
             </div>
-            {userName !== undefined && (
-              <form action="/logout" method="post" className="ab-muted ab-side-user">
-                <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{demo ? "Demo user" : userName}</span>
-                <button type="submit" className="ab-btn ab-btn-ghost ab-btn-sm">{demo ? "Exit demo" : "Sign out"}</button>
-              </form>
-            )}
+            {userName !== undefined && <AccountMenu demo={demo} name={userName} email={userEmail} onNavigate={closeMenu} />}
           </div>
         </aside>
         <main className="ab-main">{children}</main>

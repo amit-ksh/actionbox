@@ -127,5 +127,10 @@ export const ACTION_LABEL: Record<string, string> = {
   done: "Marked done",
   dismissed: "Dismissed",
   closed: "Resolved in the app",
+  "gmail.send_email": "Sent email",
+  "googlecalendar.create_event": "Created event",
+  "github.create_issue": "Opened issue",
+  "jira.create_issue": "Created Jira issue",
+  "clickup.create_task": "Created ClickUp task",
 };
 export const actionLabel = (a: string) => ACTION_LABEL[a] ?? a.replace(/([a-z])([A-Z])/g, "$1 $2");

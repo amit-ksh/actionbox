@@ -190,7 +190,35 @@
 .ab-side-app-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ab-side-suggest { display: flex; gap: 6px; margin-top: 2px; }
 .ab-side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 16px; }
-.ab-side-user { font-size: 12px; display: flex; align-items: center; gap: 8px; }
+/* Account button and menu (sidebar foot, mobile drawer). The menu opens above the button inside the sidebar, so it adds no scrollbars. */
+.ab-acct { position: relative; }
+.ab-acct-btn { font: inherit; width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; box-sizing: border-box; text-align: left;
+  background: var(--surface); color: var(--ink); border: var(--stroke-bold) solid var(--line); border-radius: var(--radius-sm); cursor: pointer;
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast); }
+.ab-acct-btn:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--line); }
+.ab-acct-btn[aria-expanded="true"] { box-shadow: var(--shadow-block); }
+.ab-acct-btn:focus-visible, .ab-acct-item:focus-visible { outline: var(--stroke-bold) solid var(--focus); outline-offset: 2px; }
+.ab-acct-avatar { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: var(--stroke-bold) solid var(--line);
+  background: var(--violet); color: var(--on-violet); font: 600 12px/1 var(--font-mono); letter-spacing: .02em; }
+.ab-acct-text, .ab-acct-id { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ab-acct-name { font-size: 14px; line-height: 18px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-acct-email { font-size: 12px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-acct-chev { flex: none; transition: transform var(--dur-fast); }
+.ab-acct-btn[aria-expanded="true"] .ab-acct-chev { transform: rotate(180deg); }
+.ab-acct-pop { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 50; box-sizing: border-box; display: flex; flex-direction: column;
+  background: var(--surface); color: var(--ink); border: var(--stroke-bold) solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-block);
+  animation: ab-acct-in var(--dur-fast) ease-out; }
+@keyframes ab-acct-in { from { opacity: 0; transform: translateY(4px); } }
+.ab-acct-id { padding: 12px 14px; border-bottom: var(--stroke-bold) solid var(--line); }
+.ab-acct-items { display: flex; flex-direction: column; padding: 6px; gap: 2px; }
+.ab-acct-item { font: inherit; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 38px; padding: 0 10px; box-sizing: border-box;
+  background: transparent; color: var(--ink); border: 0; border-radius: var(--radius-sm); text-decoration: none; text-align: left; cursor: pointer; }
+.ab-acct-item:hover, .ab-acct-item:focus-visible { background: var(--surface-sunk); color: var(--ink); }
+.ab-acct-out { border-top: var(--stroke-hair) solid var(--line-soft); border-radius: 0 0 var(--radius-sm) var(--radius-sm); margin-top: 4px; }
+.ab-acct-switch { flex: none; position: relative; width: 30px; height: 18px; box-sizing: border-box; border: var(--stroke-bold) solid var(--line); border-radius: var(--radius-pill); background: var(--surface-sunk); }
+.ab-acct-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); transition: transform var(--dur-fast); }
+.ab-acct-switch.is-on { background: var(--violet); }
+.ab-acct-switch.is-on::after { transform: translateX(12px); }
 @media (min-width: 861px) and (max-height: 880px) {
   .ab-sidebar { gap: 18px; padding-top: 18px; padding-bottom: 16px; }
   .ab-sidebar .ab-side-field { display: none; }
@@ -301,7 +329,8 @@ html.ab-scroll-lock, html.ab-scroll-lock body { overflow: hidden; }
   .ab-side-head { display: none; } /* logo and theme toggle live in the mobile header */
   .ab-sidebar .ab-sidenav a { height: 48px; font-size: 16px; }
   .ab-side-foot { margin-top: 0; }
-  .ab-side-user .ab-btn { height: 44px; }
+  .ab-acct-btn { min-height: 52px; }
+  .ab-acct-item { min-height: 44px; font-size: 16px; }
   .ab-drawer-backdrop { position: fixed; inset: var(--drawer-top, 0px) 0 0 0; z-index: 44; background: rgb(10 10 10 / .35); }
   .ab-main { padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); gap: 16px; }
   .ab-topbar .ab-ask { position: sticky; top: calc(74px + env(safe-area-inset-top)); z-index: 5; order: 3; flex-basis: 100%; }

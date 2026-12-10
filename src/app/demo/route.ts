@@ -8,5 +8,6 @@ export async function GET(req: Request) {
   const opts = { path: "/", sameSite: "lax" as const, httpOnly: true, maxAge: 60 * 60 * 24 * 7 };
   res.cookies.set(DEMO_COOKIE, "1", opts);
   res.cookies.set(DEMO_STATE, "{}", opts);
+  res.cookies.set("ab_demo_composed", "[]", opts); // composer actions simulated in this browser (Activity)
   return res;
 }

@@ -6,6 +6,7 @@ import { db } from "./db";
 import { actionItems, actionLog } from "./schema";
 import { demoItems } from "./demo/seed";
 import { readDemoState } from "./items";
+import { readDemoComposed } from "./compose";
 import type { AppUser } from "./auth";
 
 const DAY = 86_400_000;
@@ -20,7 +21,7 @@ export async function getActivity(user: AppUser, now = new Date()): Promise<Acti
   if (user.demo) return { entries: await demoActivity(now), since: since.toISOString(), demo: true };
   const d = await db();
   const logs = await d
-    .select({ id: actionLog.id, at: actionLog.createdAt, action: actionLog.action, ok: actionLog.ok, itemId: actionLog.itemId })
+    .select({ id: actionLog.id, at: actionLog.createdAt, action: actionLog.action, ok: actionLog.ok, itemId: actionLog.itemId, args: actionLog.args })
     .from(actionLog)
     .where(and(eq(actionLog.userId, user.id), gte(actionLog.createdAt, since)))
     .orderBy(desc(actionLog.createdAt))
@@ -49,7 +50,11 @@ export async function getActivity(user: AppUser, now = new Date()): Promise<Acti
   const entries: ActivityEntry[] = [
     ...logs.map((l) => {
       const it = l.itemId ? byId.get(l.itemId) : undefined;
-      return { id: l.id, at: l.at.toISOString(), action: l.action, label: actionLabel(l.action), ok: l.ok, title: it?.title ?? null, toolkit: it?.source ?? null };
+      // Composer actions have no item: their redacted args carry the app and a short title.
+      const a = (l.args ?? {}) as { app?: unknown; title?: unknown };
+      const title = it?.title ?? (typeof a.title === "string" ? a.title : null);
+      const toolkit = it?.source ?? (typeof a.app === "string" ? a.app : null);
+      return { id: l.id, at: l.at.toISOString(), action: l.action, label: actionLabel(l.action), ok: l.ok, title, toolkit };
     }),
     ...resolved.map((r) => ({ id: `item:${r.id}`, at: r.at.toISOString(), action: r.status, label: actionLabel(r.status), ok: true, title: r.title, toolkit: r.source })),
   ].sort((a, b) => b.at.localeCompare(a.at));
@@ -92,6 +97,10 @@ async function demoActivity(now: Date): Promise<ActivityEntry[]> {
     if (!it || !st.t) continue;
     const action = st.s === "done" ? "MarkDone" : st.s === "snoozed" ? "Snooze" : "Dismiss";
     out.push({ id: `demo:now:${id}`, at: new Date(st.t).toISOString(), action, label: actionLabel(action), ok: true, title: it.title, toolkit: it.source });
+  }
+  // Today: what this visitor started from the composer (simulated).
+  for (const c of await readDemoComposed()) {
+    out.push({ id: `demo:compose:${c.k}`, at: new Date(c.t).toISOString(), action: c.a, label: actionLabel(c.a), ok: true, title: c.title || null, toolkit: c.a.split(".")[0] });
   }
   return out.sort((a, b) => b.at.localeCompare(a.at));
 }

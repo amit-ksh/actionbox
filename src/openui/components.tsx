@@ -275,6 +275,13 @@ export const ActionButton = defineComponent({
     const [asking, setAsking] = useState(false);
     // Pending: spinner + disabled from the tap until the card burns (success) or re-mounts after a rollback (failure).
     const [pending, setPending] = useState(false);
+    const counted = useStateField("count", props.count);
+    useEffect(() => {
+      // The composer keeps its card on screen when a send fails or a field is invalid: it fires this to re-enable.
+      const settle = () => setPending(false);
+      window.addEventListener("ab:action-settled", settle);
+      return () => window.removeEventListener("ab:action-settled", settle);
+    }, []);
     useEffect(() => {
       if (!pending) return;
       const t = setTimeout(() => setPending(false), 15_000); // safety net if the card stays on screen
@@ -282,10 +289,11 @@ export const ActionButton = defineComponent({
     }, [pending]);
     const fire = () => { setPending(true); trigger(props.label, undefined, props.action as never); };
     const v = props.variant === "secondary" || !props.variant ? "" : ` ab-btn-${props.variant}`;
+    const question = props.count === undefined || !props.confirm ? props.confirm : confirmText(props.confirm, countOf(counted.value));
     if (asking) {
       return (
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }} role="group" aria-label="Confirm">
-          <span style={{ fontSize: 14 }}>{props.confirm}</span>
+        <span style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: 8 }} role="group" aria-label="Confirm">
+          <span style={{ fontSize: 14 }}>{question}</span>
           <button type="button" className={`ab-btn${v}`} autoFocus onClick={() => { setAsking(false); fire(); }}>
             Yes, {props.label.toLowerCase()}
           </button>
@@ -295,13 +303,23 @@ export const ActionButton = defineComponent({
     }
     return (
       <button type="button" className={`ab-btn${v}`} disabled={streaming || pending} aria-busy={pending || undefined} data-primary={props.variant === "go" || props.variant === "primary" ? "1" : undefined}
-        onClick={() => (props.confirm ? setAsking(true) : fire())}>
+        onClick={() => (question ? setAsking(true) : fire())}>
         {pending && <span className="ab-spin" aria-hidden="true" />}
         {props.label}
       </button>
     );
   },
 });
+
+/** Distinct non-empty entries of a comma-separated value. */
+function countOf(v: unknown) {
+  return new Set(String(v ?? "").split(/[,;\n]+/).map((s) => s.trim().toLowerCase()).filter(Boolean)).size;
+}
+/** "Send to {n}?" -> "Send to 2 people?"; "[ and invite {n}]" is dropped when n is 0. */
+export function confirmText(template: string, n: number) {
+  const who = `${n} ${n === 1 ? "person" : "people"}`;
+  return template.replace(/\[([^\]]*)\]/g, (_, part: string) => (n > 0 ? part : "")).replace(/\{n\}/g, who);
+}
 
 export const ActionBar = defineComponent({
   ...D.ActionBar,

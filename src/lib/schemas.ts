@@ -56,6 +56,104 @@ export type ActionRequest = z.infer<typeof ActionRequest>;
 /** Actions that send something to other people: the server requires `confirmed: true`. */
 export const OUTBOUND = new Set<CardAction["type"]>(["SendReply", "ApprovePR", "RequestChanges", "CommentPR", "CommentIssue", "CloseIssue", "RSVP", "MoveEvent", "SendNudge"]);
 
+/* ---------- Composer: actions the user starts from Actionbox (separate from CardAction) ---------- */
+
+/** Apps the composer can start an action in. Every other connected app gets a `none` proposal. */
+export const ComposeApp = z.enum(["gmail", "googlecalendar", "github", "jira", "clickup"]);
+export type ComposeApp = z.infer<typeof ComposeApp>;
+
+export const MAX_RECIPIENTS = 10;
+const email = z.string().trim().toLowerCase().pipe(z.email());
+const emails = (max: number) => z.array(email).max(max);
+/** Local wall-clock time (`2026-12-12T10:00` or with seconds) or an ISO time with an offset. */
+const isoTime = z.string().trim().pipe(z.union([z.iso.datetime({ local: true }), z.iso.datetime({ offset: true })]));
+const isoDateOrTime = z.string().trim().pipe(z.union([z.iso.date(), z.iso.datetime({ local: true }), z.iso.datetime({ offset: true })]));
+export const isTimeZone = (tz: string) => {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+};
+const timeZone = z.string().trim().min(1).max(64).refine(isTimeZone, "Unknown time zone");
+const ghName = z.string().trim().regex(/^[A-Za-z0-9_.-]{1,100}$/, "Not a GitHub name");
+const label = z.string().trim().min(1).max(50);
+
+export const ComposeAction = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("gmail.send_email"),
+    params: z
+      .object({
+        to: emails(MAX_RECIPIENTS).min(1, "Add at least one recipient"),
+        cc: emails(MAX_RECIPIENTS).optional(),
+        subject: z.string().trim().min(1, "Add a subject").max(200),
+        body: z.string().trim().min(1, "Write a message").max(5000),
+      })
+      .refine((p) => p.to.length + (p.cc?.length ?? 0) <= MAX_RECIPIENTS, `At most ${MAX_RECIPIENTS} recipients`),
+  }),
+  z.object({
+    type: z.literal("googlecalendar.create_event"),
+    params: z
+      .object({
+        title: z.string().trim().min(1, "Add a title").max(200),
+        start: isoTime,
+        end: isoTime,
+        attendees: emails(MAX_RECIPIENTS).optional(),
+        description: z.string().trim().max(5000).optional(),
+        location: z.string().trim().max(300).optional(),
+        timezone: timeZone,
+        add_meet: z.boolean().optional(),
+      })
+      .refine((p) => Date.parse(p.end) > Date.parse(p.start), { message: "End must be after start", path: ["end"] }),
+  }),
+  z.object({
+    type: z.literal("github.create_issue"),
+    params: z.object({
+      owner: ghName,
+      repo: ghName,
+      title: z.string().trim().min(1, "Add a title").max(256),
+      body: z.string().trim().max(5000).optional(),
+      labels: z.array(label).max(10).optional(),
+    }),
+  }),
+  z.object({
+    type: z.literal("jira.create_issue"),
+    params: z.object({
+      project_key: z.string().trim().regex(/^[A-Z][A-Z0-9_]{0,19}$/, "Pick a Jira project"),
+      summary: z.string().trim().min(1, "Add a summary").max(255),
+      description: z.string().trim().max(5000).optional(),
+      issue_type: z.string().trim().min(1, "Pick an issue type").max(60),
+    }),
+  }),
+  z.object({
+    type: z.literal("clickup.create_task"),
+    params: z.object({
+      list_id: z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/, "Pick a ClickUp list"),
+      name: z.string().trim().min(1, "Add a name").max(200),
+      description: z.string().trim().max(5000).optional(),
+      due_date: isoDateOrTime.optional(),
+    }),
+  }),
+  z.object({ type: z.literal("none"), params: z.object({ reason: z.string().max(300), question: z.string().max(300).optional() }) }),
+]);
+export type ComposeAction = z.infer<typeof ComposeAction>;
+export type ComposeType = ComposeAction["type"];
+/** Executable compose types (everything but `none`). */
+export type ComposeRunType = Exclude<ComposeType, "none">;
+
+/** The app each compose type runs in. */
+export const COMPOSE_APP: Record<ComposeRunType, ComposeApp> = {
+  "gmail.send_email": "gmail",
+  "googlecalendar.create_event": "googlecalendar",
+  "github.create_issue": "github",
+  "jira.create_issue": "jira",
+  "clickup.create_task": "clickup",
+};
+
+export const ComposeExecuteRequest = z.object({ action: ComposeAction, confirmed: z.literal(true), idempotencyKey: z.string().min(8).max(100) });
+export type ComposeExecuteRequest = z.infer<typeof ComposeExecuteRequest>;
+
 /** The item as the client sees it. */
 export type FeedItem = {
   id: string;

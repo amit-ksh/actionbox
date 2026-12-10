@@ -77,3 +77,24 @@ export const OpenItem = defineAction({
 });
 
 export const actions = [OpenItem, SendReply, ArchiveEmail, ApprovePR, RequestChanges, CommentPR, CommentIssue, CloseIssue, RSVP, MoveEvent, SendNudge, Snooze, Dismiss, MarkDone];
+
+/* ---------- Composer (compose library only) ---------- */
+// The card passes its fields as strings; the client builds a ComposeAction (src/lib/compose.ts fieldsToAction),
+// validates it, and POSTs it to /api/compose/execute, which validates it again. Positional order = CARD_FIELDS.
+const f = z.string().nullable().optional();
+export const ConfirmCompose = defineAction({
+  name: "ConfirmCompose",
+  description: "Run the proposed action (send the email, create the event, issue or task) with the card's current field values. Outbound: always behind an ActionButton confirm.",
+  params: z.object({
+    kind: z.string(),
+    to: f, cc: f, subject: f, body: f, title: f, start: f, end: f, attendees: f, location: f, timezone: f,
+    meet: z.boolean().nullable().optional(),
+    target: f, issueType: f, due: f,
+  }),
+});
+export const DiscardCompose = defineAction({
+  name: "DiscardCompose",
+  description: "Close the proposal without doing anything.",
+  params: z.object({}),
+});
+export const composeActions = [ConfirmCompose, DiscardCompose];

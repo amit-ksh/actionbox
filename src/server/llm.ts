@@ -52,6 +52,25 @@ export function fastModel(): { model: LanguageModel; provider: AiProvider } | nu
   return null;
 }
 
+let _composer: { model: LanguageModel; provider: AiProvider; id: string } | null = null;
+/**
+ * The composer (intent -> proposal) always runs on Amazon Bedrock, whatever AI_PROVIDER says, through the
+ * Amplify Bedrock integration (BEDROCK_REGION, BEDROCK_MODEL_ID) and the role or local profile credentials.
+ * Only when Bedrock is not connected does it fall back to the OpenUI gateway. Null when neither is configured.
+ */
+export function composerModel(): { model: LanguageModel; provider: AiProvider; id: string } | null {
+  if (_composer) return _composer;
+  if (bedrockConfigured()) {
+    const bedrock = createAmazonBedrock({ region: process.env.BEDROCK_REGION, credentialProvider: fromNodeProviderChain() });
+    const id = process.env.BEDROCK_MODEL_ID || process.env.AI_MODEL_ID || "us.amazon.nova-micro-v1:0";
+    return (_composer = { model: bedrock(id), provider: "bedrock", id });
+  }
+  if (openuiConfigured()) return (_composer = { model: openui().chat(openuiModelId()), provider: "openui", id: openuiModelId() });
+  return null;
+}
+/** Test hook: forget the cached composer model (env changes between tests). */
+export const resetComposerModel = () => { _composer = null; };
+
 /** Pulls the first JSON object out of model text (bare, fenced in ```json, or after a preamble). */
 export function extractJson(text: string): unknown {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);

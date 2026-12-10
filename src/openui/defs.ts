@@ -11,9 +11,9 @@ const node = z.any();
 
 export const CardHeader = {
   name: "CardHeader",
-  description: "Card header: source app (gmail | github | googlecalendar | slack), title, one-line why it needs the user, priority, due text.",
+  description: "Card header: source app (gmail | github | googlecalendar | slack | jira | clickup), title, one-line why it needs the user, priority, due text.",
   props: z.object({
-    source: z.enum(["gmail", "github", "googlecalendar", "slack"]),
+    source: z.enum(["gmail", "github", "googlecalendar", "slack", "jira", "clickup"]),
     title: z.string(),
     why: z.string(),
     priority: z.enum(["urgent", "high", "normal", "low"]).optional(),
@@ -144,12 +144,13 @@ export const SlotPicker = {
 
 export const ActionButton = {
   name: "ActionButton",
-  description: "Performs an Actionbox action. variant: primary | go | secondary | danger. Set confirm (a short question) for anything sent to other people.",
+  description: "Performs an Actionbox action. variant: primary | go | secondary | danger. Set confirm (a short question) for anything sent to other people. Optional count: a comma-separated $variable; {n} in confirm becomes its count (\"2 people\") and a [bracketed part] is dropped when it is empty.",
   props: z.object({
     label: z.string(),
     action: action(),
     variant: z.enum(["primary", "go", "secondary", "danger"]).optional(),
     confirm: z.string().optional(),
+    count: reactive(z.string()).optional(),
   }),
 };
 

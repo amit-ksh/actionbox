@@ -11,6 +11,8 @@ export const TOOLKIT_NAME: Record<string, string> = {
   slack: "Slack",
   linear: "Linear",
   notion: "Notion",
+  jira: "Jira",
+  clickup: "ClickUp",
 };
 
 export const logoUrl = (toolkit: string) => `https://logos.composio.dev/api/${toolkit}`;

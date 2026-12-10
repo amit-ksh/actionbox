@@ -6,7 +6,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
   return (
     <Providers cacheKey={user.demo ? "demo" : user.id}>
-      <AppShell demo={user.demo} userName={user.name || user.email || "You"}>
+      <AppShell demo={user.demo} userName={user.name || user.email || "You"} userEmail={user.email}>
         {children}
       </AppShell>
     </Providers>

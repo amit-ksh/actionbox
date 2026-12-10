@@ -11,9 +11,20 @@ function subscribe(cb: () => void) {
   return () => mo.disconnect();
 }
 
+/** The current theme and a setter that remembers the choice in localStorage `ab-theme`. */
+export function useTheme(): [Theme, () => void] {
+  const theme = useSyncExternalStore(subscribe, read, () => "light" as Theme);
+  const toggle = () => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("ab-theme", next); } catch { /* private mode: still switch for this page */ }
+    document.documentElement.dataset.theme = next;
+  };
+  return [theme, toggle];
+}
+
 /** Square icon button that flips light/dark and remembers the choice in localStorage `ab-theme`. */
 export function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribe, read, () => "light" as Theme);
+  const [theme, toggle] = useTheme();
   const dark = theme === "dark";
   return (
     <button
@@ -22,11 +33,7 @@ export function ThemeToggle() {
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={dark}
       title={dark ? "Light mode" : "Dark mode"}
-      onClick={() => {
-        const next: Theme = dark ? "light" : "dark";
-        try { localStorage.setItem("ab-theme", next); } catch { /* private mode: still switch for this page */ }
-        document.documentElement.dataset.theme = next;
-      }}
+      onClick={toggle}
     >
       {dark ? (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" aria-hidden="true">

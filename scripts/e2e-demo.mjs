@@ -150,7 +150,172 @@ if (!mobile) {
   }
 }
 ok(await kept(), "no full page reload during the whole navigation run");
+
+// Account menu (sidebar foot; inside the drawer on phones): open/close by click and Escape, focus in and back, arrows.
+{
+  if (!mobile) await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.evaluate(() => { document.getElementById("e2e-spacer")?.remove(); window.scrollTo(0, 0); });
+  if (mobile) { await menuBtn.click(); await page.waitForTimeout(350); }
+  const acct = page.locator(".ab-sidebar .ab-acct-btn");
+  const menu = page.locator('.ab-sidebar [role="menu"][aria-label="Account"]');
+  ok(await acct.isVisible(), "account: button at the sidebar foot");
+  ok((await acct.getAttribute("aria-haspopup")) === "menu" && (await acct.getAttribute("aria-expanded")) === "false", "account: aria-haspopup=menu, aria-expanded=false");
+  ok((await acct.textContent()).includes("Demo user") && (await acct.locator(".ab-acct-avatar").textContent()) === "DU", "account: demo shows Demo user with initials");
+  await acct.click();
+  await menu.waitFor();
+  ok((await acct.getAttribute("aria-expanded")) === "true", "account: click opens (aria-expanded=true)");
+  const popBox = await page.locator(".ab-acct-pop").boundingBox();
+  const btnBox = await acct.boundingBox();
+  ok(popBox.y + popBox.height <= btnBox.y + 1, `account: menu opens above the button (${Math.round(popBox.y + popBox.height)} <= ${Math.round(btnBox.y)})`);
+  const items = await menu.locator('[role^="menuitem"]').allTextContents();
+  ok(JSON.stringify(items.map((s) => s.trim())) === JSON.stringify(["Connections", "Activity", "Dark mode", "Exit demo"]), `account: items ${items.join(" / ")}`);
+  ok(await page.evaluate(() => document.activeElement?.textContent === "Connections"), "account: focus moves to the first item");
+  await page.keyboard.press("ArrowDown");
+  ok(await page.evaluate(() => document.activeElement?.textContent === "Activity"), "account: ArrowDown moves to the next item");
+  await page.keyboard.press("End");
+  ok(await page.evaluate(() => document.activeElement?.textContent === "Exit demo"), "account: End moves to the last item");
+  await page.keyboard.press("ArrowDown");
+  ok(await page.evaluate(() => document.activeElement?.textContent === "Connections"), "account: ArrowDown wraps to the first item");
+  if (!mobile) {
+    const o = await page.evaluate(() => { const el = document.querySelector(".ab-sidebar"); return el.scrollHeight - el.clientHeight; });
+    ok(o <= 0, `account: open menu adds no sidebar scrollbar (overflow ${o})`);
+  }
+  const theme0 = await page.evaluate(() => document.documentElement.dataset.theme);
+  const themeItem = menu.getByRole("menuitemcheckbox", { name: /Dark mode/ });
+  await themeItem.click();
+  ok((await page.evaluate(() => document.documentElement.dataset.theme)) !== theme0 && (await themeItem.getAttribute("aria-checked")) === String(theme0 !== "dark"), "account: theme row flips the theme (aria-checked follows)");
+  await themeItem.click();
+  await themeItem.focus();
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(100);
+  ok(!(await menu.isVisible()) && (await acct.getAttribute("aria-expanded")) === "false", "account: Escape closes");
+  ok(await page.evaluate(() => document.activeElement?.classList.contains("ab-acct-btn")), "account: focus returns to the button");
+  if (mobile) ok((await menuBtn.getAttribute("aria-expanded")) === "true", "account: Escape in the menu keeps the drawer open");
+  await page.keyboard.press("ArrowUp");
+  await menu.waitFor();
+  ok(await page.evaluate(() => document.activeElement?.textContent === "Exit demo"), "account: ArrowUp on the button opens at the last item");
+  await page.keyboard.press("Escape");
+  await acct.click();
+  await menu.waitFor();
+  await page.mouse.click(mobile ? 380 : 900, mobile ? 120 : 500); // outside the menu (and, on phones, outside the drawer)
+  await page.waitForTimeout(350);
+  ok(!(await menu.isVisible()), "account: click outside closes");
+  if (mobile && (await menuBtn.getAttribute("aria-expanded")) === "true") { await page.keyboard.press("Escape"); await page.waitForTimeout(350); }
+}
 ok(errors.length === 0, `no page errors ${errors.join(" | ")}`);
+
+// Exit demo (account menu): clears the caches and the demo cookie, back to the landing page.
+{
+  const c = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } });
+  const p = await c.newPage();
+  await p.goto(`${base}/demo`, { waitUntil: "networkidle", timeout: 120_000 });
+  await p.locator(".ab-feedrow").first().waitFor();
+  await p.waitForTimeout(1500); // let the persister write ab-cache-demo
+  const cached = () => p.evaluate(() => new Promise((res) => { const r = indexedDB.open("keyval-store"); r.onsuccess = () => { const db = r.result; try { const k = db.transaction("keyval").objectStore("keyval").getAllKeys(); k.onsuccess = () => res(k.result.filter((x) => String(x).startsWith("ab-cache-")).length); } catch { res(0); } }; r.onerror = () => res(-1); }));
+  const before1 = await cached();
+  if (mobile) { await p.locator(".ab-mhead .ab-menubtn").click(); await p.waitForTimeout(350); }
+  await p.locator(".ab-sidebar .ab-acct-btn").click();
+  await p.getByRole("menuitem", { name: "Exit demo" }).click();
+  await p.waitForURL((u) => u.pathname === "/", { timeout: 30_000 });
+  ok(true, `Exit demo returns to / (cache entries before: ${before1})`);
+  ok(!(await c.cookies()).some((k) => k.name === "ab_demo" && k.value), "Exit demo clears the demo cookie");
+  ok((await cached()) === 0, "Exit demo clears the persisted query cache");
+  await p.goto(`${base}/inbox`, { waitUntil: "domcontentloaded" });
+  ok(new URL(p.url()).pathname === "/login", "after Exit demo, /inbox needs sign-in");
+  await c.close();
+}
+
+// Login: "Check your email" state (what sign-up shows when the backend returns no session: verification on).
+{
+  const c = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } });
+  const host = new URL(base).hostname;
+  const pending = (o) => c.addCookies([{ name: "ab_pending", value: encodeURIComponent(JSON.stringify(o)), domain: host, path: "/" }]);
+  await pending({ e: "someone@actionbox-e2e.dev", t: Date.now(), k: "verify" });
+  const p = await c.newPage();
+  await p.goto(`${base}/login?mode=check`, { waitUntil: "networkidle" });
+  const box = p.getByTestId("check-email");
+  ok(await box.getByRole("heading", { name: "Check your email" }).isVisible(), "login: Check your email heading");
+  ok((await box.textContent()).includes("someone@actionbox-e2e.dev") && /no-reply/.test(await box.textContent()) && /spam/.test(await box.textContent()), "login: shows the address, the no-reply sender and the spam hint");
+  const resend = box.getByRole("button", { name: /Resend email/ });
+  ok(await resend.isDisabled() && /\(\d+s\)/.test(await resend.textContent()), `login: resend disabled with a countdown (${await resend.textContent()})`);
+  ok(await box.getByRole("link", { name: "Back to sign in" }).isVisible(), "login: link back to sign in");
+  await pending({ e: "someone@actionbox-e2e.dev", t: Date.now() - 61_000, k: "verify", u: 1 });
+  await p.goto(`${base}/login?mode=check`, { waitUntil: "networkidle" });
+  ok(await box.getByRole("heading", { name: "Verify your email first" }).isVisible() && (await box.getByRole("alert").textContent()).includes("isn't verified"), "login: unverified sign-in shows role=alert");
+  ok(await box.getByRole("button", { name: "Resend verification email" }).isEnabled(), "login: resend enabled after a minute");
+  await c.clearCookies();
+  await p.goto(`${base}/login?mode=check`, { waitUntil: "networkidle" });
+  ok(await p.getByRole("heading", { name: "Sign in" }).isVisible(), "login: check mode without a pending address falls back to sign in");
+  await p.goto(`${base}/login?mode=signup`, { waitUntil: "networkidle" });
+  await p.getByLabel("Email").fill("someone@example.com");
+  await p.getByLabel("Password").fill("a-long-enough-pass");
+  await p.getByRole("button", { name: "Create account" }).click();
+  await p.getByRole("alert").filter({ hasText: "reserved for testing" }).waitFor({ timeout: 15_000 });
+  ok(true, "login: sign-up refuses a reserved domain (example.com) before calling the backend");
+  await p.goto(`${base}/login?mode=forgot`, { waitUntil: "networkidle" });
+  ok(await p.getByRole("heading", { name: "Reset your password" }).isVisible(), "login: forgot password form");
+  await p.goto(`${base}/reset-password`, { waitUntil: "networkidle" });
+  ok(await p.getByRole("alert").filter({ hasText: "missing its token" }).isVisible(), "reset-password: no token shows an alert");
+  await p.goto(`${base}/verified`, { waitUntil: "networkidle" });
+  ok(await p.getByRole("heading", { name: "Email verified" }).isVisible() && (await p.getByRole("link", { name: "Sign in" }).getAttribute("href")) === "/login?verified=1", "verified: page links to sign in");
+  await c.close();
+}
+
+// Local stack only: real sign-up -> Mailpit link -> verified -> sign in (never against a deployed site: real email).
+if (!mobile && ["localhost", "127.0.0.1"].includes(new URL(base).hostname) && !process.argv.includes("--no-mail")) {
+  let mailUrl = null;
+  try { mailUrl = JSON.parse((await import("node:fs")).readFileSync("amplify.local.json", "utf8")).local?.mail_url ?? null; } catch { /* no local stack */ }
+  const up = mailUrl && (await fetch(`${mailUrl}/api/v1/info`).then((r) => r.ok).catch(() => false));
+  if (!up) console.log("SKIP local verification flow (no Mailpit)");
+  else {
+    const email = `e2e-${Date.now()}@actionbox-e2e.dev`;
+    const password = `pw-${crypto.randomUUID()}`;
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const p = await c.newPage();
+    await p.goto(`${base}/login?mode=signup`, { waitUntil: "networkidle" });
+    await p.getByLabel("Name").fill("E2E Person");
+    await p.getByLabel("Email").fill(email);
+    await p.getByLabel("Password").fill(password);
+    await p.getByRole("button", { name: "Create account" }).click();
+    await p.getByTestId("check-email").waitFor({ timeout: 30_000 });
+    ok((await p.getByTestId("check-email").textContent()).includes(email), "local: sign-up shows Check your email (no session)");
+    await p.goto(`${base}/login`, { waitUntil: "networkidle" });
+    ok((await p.getByLabel("Email").inputValue()) === email, "local: sign-in prefills the pending address");
+    await p.getByLabel("Password").fill(password);
+    await p.getByRole("button", { name: "Sign in", exact: true }).click();
+    await p.getByRole("heading", { name: "Verify your email first" }).waitFor({ timeout: 30_000 });
+    ok(true, "local: unverified sign-in -> EMAIL_NOT_VERIFIED -> Verify your email first");
+    let link = null;
+    for (let i = 0; i < 20 && !link; i++) {
+      const list = await (await fetch(`${mailUrl}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json();
+      for (const m of list.messages ?? []) {
+        const full = await (await fetch(`${mailUrl}/api/v1/message/${m.ID}`)).json();
+        link = (full.Text.match(/https?:\/\/\S+verify-email\S+/g) ?? []).sort((a, b) => Number(b.includes("%2Fverified")) - Number(a.includes("%2Fverified")))[0] ?? link;
+      }
+      if (!link) await new Promise((r) => setTimeout(r, 500));
+    }
+    ok(Boolean(link), "local: verification email captured in Mailpit");
+    await p.goto(link, { waitUntil: "networkidle" });
+    const landed = new URL(p.url());
+    console.log(`INFO verification link landed on ${landed.origin}${landed.pathname}`);
+    if (landed.pathname === "/verified") ok(await p.getByRole("heading", { name: "Email verified" }).isVisible(), "local: link lands on /verified");
+    await p.goto(`${base}/login`, { waitUntil: "networkidle" });
+    await p.getByLabel("Email").fill(email);
+    await p.getByLabel("Password").fill(password);
+    await p.getByRole("button", { name: "Sign in", exact: true }).click();
+    await p.waitForFunction(() => ["/inbox", "/onboarding"].includes(location.pathname), null, { timeout: 60_000 }).catch(() => undefined);
+    await p.waitForLoadState("networkidle").catch(() => undefined); // /inbox may redirect on to /onboarding
+    ok(["/inbox", "/onboarding"].includes(new URL(p.url()).pathname), `local: verified user signs in (${new URL(p.url()).pathname})`);
+    const acct = p.locator(".ab-sidebar .ab-acct-btn");
+    ok((await acct.textContent()).includes(email) && (await acct.locator(".ab-acct-avatar").textContent()) === "EP", "local: account button shows name, email and initials");
+    await acct.click();
+    await p.getByRole("menuitem", { name: "Sign out" }).click();
+    await p.waitForURL((u) => u.pathname === "/login", { timeout: 30_000 });
+    ok(await p.getByText("You're signed out.").isVisible(), "local: Sign out -> /login");
+    await c.close();
+    console.log(`INFO local test user ${email} left in the local stack (delete: aws amplifygen3 local backend user delete --email ${email} --yes)`);
+  }
+}
 
 // ---------- Mobile layout, hamburger drawer, error / loading states (owner, 2026-12-10). Desktop run only. ----------
 if (!mobile) {
@@ -304,3 +469,6 @@ if (!mobile) {
   }
 }
 await browser.close();
+
+// Composer (T-composer): @mentions, proposal card, confirm, dictation states. Same base URL and --mobile flag.
+await import("./e2e-compose.mjs");

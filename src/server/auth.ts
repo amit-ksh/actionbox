@@ -38,12 +38,17 @@ type AuthResult = { error: string } | { cookie: { name: string; value: string; o
 /** Posts to the backend's auth endpoint and returns the session cookie to set (backend-sdk-server.md). */
 export async function authOnServer(path: "sign-in/email" | "sign-up/email", body: Record<string, string>): Promise<AuthResult> {
   const url = backendUrl();
-  const answer = await fetch(`${url}/auth/${path}`, {
-    method: "POST",
-    headers: { apikey: publishableKey(), "content-type": "application/json", origin: new URL(url).origin },
-    body: JSON.stringify(body),
-    cache: "no-store",
-  });
+  let answer: Response;
+  try {
+    answer = await fetch(`${url}/auth/${path}`, {
+      method: "POST",
+      headers: { apikey: publishableKey(), "content-type": "application/json", origin: new URL(url).origin },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+  } catch {
+    return { error: "NETWORK" };
+  }
   if (!answer.ok) {
     const j = (await answer.json().catch(() => ({}))) as { code?: string };
     return { error: String(j.code ?? answer.status) };
@@ -63,6 +68,31 @@ export async function authOnServer(path: "sign-in/email" | "sign-up/email", body
     };
   }
   return { error: "NO_SESSION_COOKIE" };
+}
+
+/**
+ * Posts to an `/auth` route that sends email and sets no session (verification resend, password reset).
+ * Answers `{ ok: true }` or the backend's error `code` (matched on `code`, never on the translated message).
+ */
+export async function authEmailOnServer(
+  path: "send-verification-email" | "request-password-reset" | "reset-password",
+  body: Record<string, string>,
+): Promise<{ ok: true } | { ok: false; code: string; status: number }> {
+  const url = backendUrl();
+  if (!url) return { ok: false, code: "BACKEND_NOT_CONFIGURED", status: 0 };
+  try {
+    const answer = await fetch(`${url}/auth/${path}`, {
+      method: "POST",
+      headers: { apikey: publishableKey(), "content-type": "application/json", origin: new URL(url).origin },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+    if (answer.ok) return { ok: true };
+    const j = (await answer.json().catch(() => ({}))) as { code?: string };
+    return { ok: false, code: String(j.code ?? answer.status), status: answer.status };
+  } catch {
+    return { ok: false, code: "NETWORK", status: 0 };
+  }
 }
 
 export async function signOutOnServer() {

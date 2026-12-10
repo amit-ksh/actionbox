@@ -1,0 +1,34 @@
+{"Version": "2012-10-17", "Statement": [
+  {"Sid": "PushLogs", "Effect": "Allow",
+   "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+   "Resource": [
+     "arn:aws:logs:us-east-1:344323018165:log-group:/aws/amplifygen3/actionbox/build:log-stream:*",
+     "arn:aws:logs:us-east-1:344323018165:log-group:/aws/amplifygen3/actionbox/preview/*:log-stream:*"]},
+  {"Sid": "CreateLogGroups", "Effect": "Allow",
+   "Action": "logs:CreateLogGroup",
+   "Resource": [
+     "arn:aws:logs:us-east-1:344323018165:log-group:/aws/amplifygen3/actionbox/build:*",
+     "arn:aws:logs:us-east-1:344323018165:log-group:/aws/amplifygen3/actionbox/preview/*"]},
+  {"Sid": "DescribeLogGroups", "Effect": "Allow", "Action": "logs:DescribeLogGroups", "Resource": "*"},
+  {"Sid": "CacheInvalidation", "Effect": "Allow",
+   "Action": ["amplifygen3:StartCacheRevalidation", "amplifygen3:ResetCache"],
+   "Resource": "arn:aws:amplifygen3:us-east-1:344323018165:app/actionbox/environment/preview/deployment/*"},
+  {"Sid": "BackendConnect", "Effect": "Allow", "Action": "amplifygen3:Connect",
+   "Resource": "arn:aws:amplifygen3:us-east-1:344323018165:app/actionbox/environment/preview/branch/*",
+   "Condition": {"StringEquals": {"aws:ResourceAccount": "344323018165"}}},
+  {"Sid": "BackendDatabaseToken", "Effect": "Allow", "Action": "signin:CreateOAuth2Token",
+   "Resource": "arn:aws:signin:us-east-1:344323018165:service-principal/amplifygen3.amazonaws.com"},
+  {"Sid": "BedrockRead", "Effect": "Allow",
+   "Action": ["bedrock:GetFoundationModel", "bedrock:GetFoundationModelAvailability", "bedrock:ListFoundationModels", "bedrock:ListInferenceProfiles"],
+   "Resource": "*"},
+  {"Sid": "BedrockNovaMicro", "Effect": "Allow",
+   "Action": ["bedrock:GetInferenceProfile", "bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+   "Resource": [
+     "arn:aws:bedrock:us-east-1:344323018165:inference-profile/us.amazon.nova-micro-v1:0",
+     "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0",
+     "arn:aws:bedrock:us-east-2::foundation-model/amazon.nova-micro-v1:0",
+     "arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-micro-v1:0"]},
+  {"Sid": "TranscribeStreaming", "Effect": "Allow",
+   "Action": "transcribe:StartStreamTranscription",
+   "Resource": "*"}
+]}

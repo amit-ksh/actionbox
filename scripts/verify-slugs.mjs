@@ -9,7 +9,7 @@ const env = Object.fromEntries(
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const slugs = new Set();
 for (const f of walk("src").filter((f) => /\.tsx?$/.test(f))) {
-  for (const m of readFileSync(f, "utf8").matchAll(/"((?:GMAIL|GITHUB|GOOGLECALENDAR)_[A-Z_]+)"/g)) slugs.add(m[1]);
+  for (const m of readFileSync(f, "utf8").matchAll(/"((?:GMAIL|GITHUB|GOOGLECALENDAR|JIRA|CLICKUP)_[A-Z_]+)"/g)) slugs.add(m[1]);
 }
 let bad = 0;
 for (const slug of [...slugs].sort()) {

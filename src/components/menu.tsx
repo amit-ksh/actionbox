@@ -40,6 +40,8 @@ export function useMenuPanel(open: boolean, close: () => void, panel: RefObject<
     items()[0]?.focus();
     document.documentElement.classList.add("ab-scroll-lock");
     const onKey = (e: KeyboardEvent) => {
+      // A menu nested in the panel (the account menu) handles its own Escape and Tab first.
+      if ((e.target as Element | null)?.closest?.("[data-ab-submenu]")) return;
       if (e.key === "Escape") { e.preventDefault(); close(); return; }
       if (e.key !== "Tab") return;
       const list = [...(btn ? [btn] : []), ...items()];

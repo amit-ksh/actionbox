@@ -61,6 +61,10 @@ async function inlineScriptsCarry(page, nonce, label) {
   await page.waitForURL(/\/login\?error=/, { timeout: 30_000 }).catch(() => undefined);
   await page.locator(".ab-callout-warn[role=alert]").waitFor({ timeout: 10_000 }).catch(() => undefined);
   ok(page.url().includes("/login?error=") && (await page.locator(".ab-callout-warn[role=alert]").count()) === 1, `/login: sign-in form posts and returns an error message (${new URL(page.url()).search})`);
+  for (const path of ["/login?mode=signup", "/login?mode=forgot", "/verified", "/reset-password?token=x"]) {
+    const r = await page.goto(`${base}${path}`, { waitUntil: "networkidle" });
+    await inlineScriptsCarry(page, checkCsp(r, path), path);
+  }
   await ctx.close();
 }
 
