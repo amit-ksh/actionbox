@@ -117,6 +117,7 @@ src/
 - Create each change with `aws amplifygen3 local migration create --description "<what>"`, write the SQL, then `aws amplifygen3 local migration apply`. **Never edit an applied migration.** Never use `drizzle-kit push`/`migrate`: Drizzle may *generate* SQL, which you paste into a migration file.
 - Tables go in `public`. Each table's migration also **grants it, enables RLS and adds policies** using `(select auth.uid())`. Never disable RLS or use `USING (true)` on private data.
 - Server code uses `@aws-amplifygen3/db-js`, which RLS does not filter, so **every server query must filter by `user_id` itself**.
+- **Corrections from the aws-amplify skill (applied in `migrations/20261210101901_core_tables.sql`):** owner columns are `text` (`auth.uid()` returns text) with `default auth.uid() references auth."user"(id) on delete cascade`, not `uuid`; grants go to `authenticated` only for what a policy covers; the connector call is `createDatabaseConnector().pgConfig()` (confirmed). The SQL below is the original sketch.
 
 ```sql
 -- migrations/2026121100000_core_tables.sql
