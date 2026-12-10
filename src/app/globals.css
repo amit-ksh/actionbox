@@ -1,26 +1,138 @@
 @import "tailwindcss";
+@import "./components.css";
 
+/* Actionbox design tokens: design/design-system/project/tokens.json (docs/07 §1).
+   Raw values live only here. Components read the variables. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #ebe9e9;
+  --surface: #ffffff;
+  --surface-sunk: #e0dede;
+  --ink: #0a0a0a;
+  --ink-muted: #5e5b5e;
+  --line: #0a0a0a;
+  --line-soft: #cfcccd;
+  --violet: #a56cfe;
+  --violet-ink: #6a2fe0;
+  --violet-soft: #e3d3ff;
+  --on-violet: #0a0a0a;
+  --lime: #d0f500;
+  --on-lime: #0a0a0a;
+  --urgent: #c8161d;
+  --urgent-soft: #f6d3d4;
+  --focus: #6a2fe0;
+  --src-gmail: #c5221f;
+  --src-github: #0a0a0a;
+  --src-calendar: #1a5fd6;
+  --src-slack: #611f69;
+  --logo-bg: #ffffff; /* app logos always sit on white (design: AppLogo tile) */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-24: 96px;
+
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --shadow-block: 4px 4px 0 #0a0a0a;
+  --shadow-violet: 6px 6px 0 #a56cfe;
+  --shadow-pressed: 1px 1px 0 #0a0a0a;
+  --shadow-lime: 6px 6px 0 #d0f500;
+
+  --stroke-hair: 1px;
+  --stroke-bold: 2px;
+
+  --dur-fast: 120ms;
+  --dur-burn: 420ms;
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --paper: #0a0a0a;
+  --surface: #161616;
+  --surface-sunk: #1f1f1f;
+  --ink: #ebe9e9;
+  --ink-muted: #9a979a;
+  --line: #ebe9e9;
+  --line-soft: #2e2e2e;
+  --violet-ink: #b285ff;
+  --violet-soft: #2a1b47;
+  --urgent: #ff5a5f;
+  --urgent-soft: #3a1213;
+  --focus: #d0f500;
+  --src-gmail: #ff6b61;
+  --src-github: #ebe9e9;
+  --src-calendar: #6ea1ff;
+  --src-slack: #d68be0;
+  --shadow-block: 4px 4px 0 #ebe9e9;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-sunk: var(--surface-sunk);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-violet: var(--violet);
+  --color-violet-ink: var(--violet-ink);
+  --color-violet-soft: var(--violet-soft);
+  --color-on-violet: var(--on-violet);
+  --color-lime: var(--lime);
+  --color-on-lime: var(--on-lime);
+  --color-urgent: var(--urgent);
+  --color-urgent-soft: var(--urgent-soft);
+  --color-focus: var(--focus);
+
+  --font-display: var(--font-inter-tight), "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-inter), "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+
+  --shadow-block: var(--shadow-block);
+  --shadow-violet: var(--shadow-violet);
+  --shadow-pressed: var(--shadow-pressed);
+  --shadow-lime: var(--shadow-lime);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
 }
+
+a {
+  color: var(--ink);
+}
+a:hover {
+  color: var(--violet-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
