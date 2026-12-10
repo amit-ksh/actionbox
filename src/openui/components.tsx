@@ -263,6 +263,9 @@ export const SlotPicker = defineComponent({
 });
 
 /* ---------- actions ---------- */
+// A library action fired from code must be an action plan step (the legacy {type, params} form is ignored for library names).
+const custom = (name: string, params: Record<string, unknown>) => ({ steps: [{ type: "custom_action", name, params }] }) as never;
+
 export const ActionButton = defineComponent({
   ...D.ActionButton,
   component: ({ props }) => {
@@ -304,7 +307,7 @@ export const ActionBar = defineComponent({
         {snoozing ? (
           <span style={{ display: "inline-flex", flexWrap: "wrap", gap: 6 }} role="group" aria-label="Snooze until">
             {snoozePresets().map((p) => (
-              <button key={p.label} type="button" className="ab-btn ab-btn-sm" onClick={() => { setSnoozing(false); trigger(`Snooze ${p.label}`, undefined, { type: "Snooze", params: { itemId: props.itemId, until: p.until } }); }}>
+              <button key={p.label} type="button" className="ab-btn ab-btn-sm" onClick={() => { setSnoozing(false); trigger(`Snooze ${p.label}`, undefined, custom("Snooze", { itemId: props.itemId, until: p.until })); }}>
                 {p.label}
               </button>
             ))}
@@ -313,7 +316,7 @@ export const ActionBar = defineComponent({
         ) : (
           <>
             <button type="button" className="ab-btn ab-btn-sm" data-snooze="1" onClick={() => setSnoozing(true)}>Snooze</button>
-            <button type="button" className="ab-btn ab-btn-ghost ab-btn-sm" data-dismiss="1" onClick={() => trigger("Dismiss", undefined, { type: "Dismiss", params: { itemId: props.itemId } })}>Dismiss</button>
+            <button type="button" className="ab-btn ab-btn-ghost ab-btn-sm" data-dismiss="1" onClick={() => trigger("Dismiss", undefined, custom("Dismiss", { itemId: props.itemId }))}>Dismiss</button>
           </>
         )}
         <a href={props.sourceUrl} target="_blank" rel="noreferrer" style={{ fontSize: 14, textDecoration: "none" }}>Open in {name} ↗</a>
@@ -355,7 +358,7 @@ export const ItemTable = defineComponent({
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {props.title && <span className="ab-label ab-muted">{props.title}</span>}
         {(props.rows ?? []).map((r) => (
-          <button key={r.itemId} type="button" className="ab-feedrow" onClick={() => trigger(`Open ${r.title}`, undefined, { type: "OpenItem", params: { itemId: r.itemId } })}>
+          <button key={r.itemId} type="button" className="ab-feedrow" onClick={() => trigger(`Open ${r.title}`, undefined, custom("OpenItem", { itemId: r.itemId }))}>
             <AppLogo toolkit={r.source} size={32} pad={6} />
             <span className="ab-feedrow-text">
               <span className="ab-feedrow-title">{r.title}</span>

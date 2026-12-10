@@ -200,7 +200,8 @@
 
 @media (max-width: 860px) {
   .ab-sidebar { flex: 1 1 100%; min-height: 0; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; border-right: 0; border-bottom: var(--stroke-bold) solid var(--line); }
-  .ab-sidebar .ab-sidenav { flex-direction: row; overflow-x: auto; width: 100%; order: 3; }
+  .ab-sidebar { min-width: 0; max-width: 100%; }
+  .ab-sidebar .ab-sidenav { flex-direction: row; overflow-x: auto; width: 100%; min-width: 0; max-width: 100%; order: 3; }
   .ab-sidebar .ab-sidenav a { height: 34px; white-space: nowrap; }
   .ab-side-apps, .ab-side-field { display: none; }
   .ab-main { padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); gap: 16px; }

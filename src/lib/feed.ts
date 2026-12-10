@@ -9,7 +9,7 @@ const DAY = 86_400_000;
 export function bucketOf(item: FeedItem, now = Date.now()): Bucket {
   const due = item.dueAt ? Date.parse(item.dueAt) : null;
   if (item.priority === "urgent") return "NOW";
-  if (due != null && due - now <= DAY && (item.priority === "high" || due - now <= 6 * 3600_000)) return "NOW";
+  if (due != null && (due - now <= 6 * 3600_000 || (item.priority === "high" && due - now <= 3 * DAY))) return "NOW";
   const endOfToday = new Date(now);
   endOfToday.setHours(23, 59, 59, 999);
   if (due != null && due <= endOfToday.getTime() + DAY) return "TODAY";

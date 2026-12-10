@@ -142,7 +142,16 @@ function issue(item: FeedItem) {
   ].join("\n");
 }
 
+/** Lang action steps are positional: `@ApprovePR({itemId: x, owner: y})` -> `@ApprovePR(x, y)` (keys are written in param order). */
+function positional(lang: string) {
+  return lang.replace(/@(\w+)\(\{(.*?)\}\)/g, (_, name: string, args: string) => `@${name}(${args.replace(/(^|, )[A-Za-z_]\w*: /g, "$1")})`);
+}
+
 export function templateCard(item: FeedItem): string {
+  return positional(build(item));
+}
+
+function build(item: FeedItem): string {
   switch (item.type) {
     case "review_requested":
       return review(item);
