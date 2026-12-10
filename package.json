@@ -9,7 +9,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:e2e": "node scripts/e2e-demo.mjs",
+    "port:landing": "node scripts/port-landing.mjs",
+    "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "@ai-sdk/amazon-bedrock": "^5.0.159",
@@ -41,7 +45,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -51,6 +55,7 @@
     "playwright-core": "^1.65.2",
     "serwist": "^9.6.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

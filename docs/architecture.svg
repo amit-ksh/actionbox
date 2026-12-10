@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" font-family="Inter, Helvetica, Arial, sans-serif">
+  <!-- Actionbox architecture (T-32). Colours are the design tokens: paper #ebe9e9, ink #0a0a0a, violet #a56cfe, lime #d0f500. -->
+  <rect width="960" height="520" fill="#ebe9e9"/>
+  <text x="32" y="44" font-size="26" font-weight="600" fill="#0a0a0a">Actionbox architecture</text>
+  <text x="32" y="68" font-size="13" fill="#5e5b5e" font-family="JetBrains Mono, monospace">ONE CODEBASE · ONE AMPLIFY GEN 3 APP · PREVIEW + PRODUCTION</text>
+
+  <!-- Browser -->
+  <rect x="36" y="110" width="200" height="150" rx="10" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>
+  <rect x="40" y="114" width="200" height="150" rx="10" fill="none" stroke="#0a0a0a" stroke-width="0"/>
+  <text x="56" y="140" font-size="16" font-weight="600">Browser (PWA)</text>
+  <text x="56" y="164" font-size="12" fill="#5e5b5e">Next.js client, Tailwind v4</text>
+  <text x="56" y="182" font-size="12" fill="#5e5b5e">OpenUI &lt;Renderer&gt;</text>
+  <text x="56" y="200" font-size="12" fill="#5e5b5e">TanStack Query → IndexedDB</text>
+  <text x="56" y="218" font-size="12" fill="#5e5b5e">Service worker (offline shell)</text>
+  <text x="56" y="244" font-size="11" font-family="JetBrains Mono, monospace">publishable key only</text>
+
+  <!-- Amplify -->
+  <rect x="290" y="96" width="380" height="390" rx="12" fill="#a56cfe" stroke="#0a0a0a" stroke-width="2"/>
+  <text x="310" y="124" font-size="16" font-weight="600">AWS Amplify Gen 3</text>
+  <rect x="310" y="140" width="340" height="150" rx="8" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>
+  <text x="326" y="164" font-size="14" font-weight="600">Hosting: Next.js 16 server (Node 24)</text>
+  <text x="326" y="186" font-size="12" fill="#5e5b5e">/api/cards/[id] · stream OpenUI Lang, 12 s fallback</text>
+  <text x="326" y="204" font-size="12" fill="#5e5b5e">/api/actions · allow-listed CardAction, id re-check</text>
+  <text x="326" y="222" font-size="12" fill="#5e5b5e">/api/sync · one toolkit per call (&lt; 60 s)</text>
+  <text x="326" y="240" font-size="12" fill="#5e5b5e">/api/ask · read-only answer screens</text>
+  <text x="326" y="258" font-size="12" fill="#5e5b5e">/api/cron/sync · x-cron-secret (GitHub Actions)</text>
+  <text x="326" y="276" font-size="11" font-family="JetBrains Mono, monospace">secrets via var set --secret</text>
+  <rect x="310" y="306" width="160" height="160" rx="8" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>
+  <text x="324" y="330" font-size="14" font-weight="600">Managed Postgres</text>
+  <text x="324" y="352" font-size="12" fill="#5e5b5e">SQL migrations</text>
+  <text x="324" y="370" font-size="12" fill="#5e5b5e">RLS + (select auth.uid())</text>
+  <text x="324" y="388" font-size="12" fill="#5e5b5e">db-js + Drizzle</text>
+  <text x="324" y="406" font-size="12" fill="#5e5b5e">items · connections</text>
+  <text x="324" y="424" font-size="12" fill="#5e5b5e">card_cache · action_log</text>
+  <rect x="490" y="306" width="160" height="160" rx="8" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>
+  <text x="504" y="330" font-size="14" font-weight="600">Built-in sign-in</text>
+  <text x="504" y="352" font-size="12" fill="#5e5b5e">email + password</text>
+  <text x="504" y="370" font-size="12" fill="#5e5b5e">session cookie</text>
+  <text x="504" y="388" font-size="12" fill="#5e5b5e">createServerAuth</text>
+  <text x="504" y="406" font-size="12" fill="#5e5b5e">user id = Composio</text>
+  <text x="504" y="424" font-size="12" fill="#5e5b5e">user id</text>
+
+  <!-- External -->
+  <rect x="724" y="110" width="200" height="90" rx="10" fill="#d0f500" stroke="#0a0a0a" stroke-width="2"/>
+  <text x="740" y="138" font-size="15" font-weight="600">OpenUI gateway</text>
+  <text x="740" y="160" font-size="12">api.thesys.dev/v1</text>
+  <text x="740" y="178" font-size="12">renders every card + answer</text>
+  <rect x="724" y="220" width="200" height="90" rx="10" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>
+  <text x="740" y="248" font-size="15" font-weight="600">Amazon Bedrock</text>
+  <text x="740" y="270" font-size="12" fill="#5e5b5e">Amplify integration</text>
+  <text x="740" y="288" font-size="12" fill="#5e5b5e">classify + reply drafts</text>
+  <rect x="724" y="330" width="200" height="136" rx="10" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>
+  <text x="740" y="358" font-size="15" font-weight="600">Composio</text>
+  <text x="740" y="380" font-size="12" fill="#5e5b5e">hosted OAuth</text>
+  <text x="740" y="398" font-size="12" fill="#5e5b5e">fixed tool slugs only</text>
+  <text x="740" y="420" font-size="12">Gmail · GitHub</text>
+  <text x="740" y="438" font-size="12">Google Calendar</text>
+
+  <!-- Arrows -->
+  <g stroke="#0a0a0a" stroke-width="3" fill="none">
+    <path d="M236 185 H 310"/>
+    <path d="M650 160 H 724"/>
+    <path d="M650 250 C 690 250, 690 265, 724 265"/>
+    <path d="M650 270 C 700 270, 690 395, 724 395"/>
+    <path d="M390 290 V 306"/>
+    <path d="M570 290 V 306"/>
+  </g>
+</svg>

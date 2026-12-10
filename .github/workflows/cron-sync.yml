@@ -1,0 +1,20 @@
+# T-31: scheduled sync + keep-warm. Amplify Gen 3 has no cron, so GitHub Actions calls the protected route.
+# Repo secrets: APP_URL (production URL from `aws amplifygen3 deploy -e production` output) and CRON_SECRET.
+name: cron-sync
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call /api/cron/sync
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then echo "APP_URL / CRON_SECRET not set; skipping"; exit 0; fi
+          curl -fsS --max-time 70 -X POST -H "x-cron-secret: $CRON_SECRET" "$APP_URL/api/cron/sync"
