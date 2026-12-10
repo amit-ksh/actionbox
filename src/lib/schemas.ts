@@ -1,0 +1,80 @@
+import { z } from "zod";
+
+export const Source = z.enum(["gmail", "github", "googlecalendar"]);
+export type Source = z.infer<typeof Source>;
+export const ActionType = z.enum(["reply_needed", "review_requested", "issue_assigned", "meeting_invite", "calendar_conflict", "follow_up"]);
+export type ActionType = z.infer<typeof ActionType>;
+export const Priority = z.enum(["urgent", "high", "normal", "low"]);
+export type Priority = z.infer<typeof Priority>;
+
+export const RawEvent = z.object({
+  source: Source,
+  externalId: z.string(),
+  title: z.string(),
+  body: z.string().max(4000),
+  url: z.string().url(),
+  people: z.array(z.string()),
+  at: z.string(),
+  meta: z.record(z.string(), z.unknown()),
+  /** Adapter's guess, used as a hint for the classifier and as the heuristic fallback. */
+  hint: ActionType.optional(),
+});
+export type RawEvent = z.infer<typeof RawEvent>;
+
+export const Classified = z.object({
+  isAction: z.boolean(),
+  type: ActionType.nullable(),
+  title: z.string().max(120),
+  summary: z.string().max(200),
+  why: z.string().max(160),
+  priority: Priority,
+  dueAt: z.string().nullable(),
+});
+export type Classified = z.infer<typeof Classified>;
+
+// Item ids are uuids (demo items use fixed uuids too).
+const id = z.string().uuid();
+export const CardAction = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("SendReply"), params: z.object({ itemId: id, threadId: z.string(), body: z.string().min(1).max(5000), tone: z.string().optional() }) }),
+  z.object({ type: z.literal("ArchiveEmail"), params: z.object({ itemId: id, messageId: z.string() }) }),
+  z.object({ type: z.literal("ApprovePR"), params: z.object({ itemId: id, owner: z.string(), repo: z.string(), number: z.number(), comment: z.string().max(5000).optional() }) }),
+  z.object({ type: z.literal("RequestChanges"), params: z.object({ itemId: id, owner: z.string(), repo: z.string(), number: z.number(), comment: z.string().min(1).max(5000) }) }),
+  z.object({ type: z.literal("CommentPR"), params: z.object({ itemId: id, owner: z.string(), repo: z.string(), number: z.number(), comment: z.string().min(1).max(5000) }) }),
+  z.object({ type: z.literal("CommentIssue"), params: z.object({ itemId: id, owner: z.string(), repo: z.string(), number: z.number(), comment: z.string().min(1).max(5000) }) }),
+  z.object({ type: z.literal("CloseIssue"), params: z.object({ itemId: id, owner: z.string(), repo: z.string(), number: z.number() }) }),
+  z.object({ type: z.literal("RSVP"), params: z.object({ itemId: id, eventId: z.string(), response: z.enum(["accepted", "declined", "tentative"]) }) }),
+  z.object({ type: z.literal("MoveEvent"), params: z.object({ itemId: id, eventId: z.string(), start: z.string(), end: z.string() }) }),
+  z.object({ type: z.literal("SendNudge"), params: z.object({ itemId: id, threadId: z.string(), body: z.string().min(1).max(5000) }) }),
+  z.object({ type: z.literal("Snooze"), params: z.object({ itemId: id, until: z.string() }) }),
+  z.object({ type: z.literal("Dismiss"), params: z.object({ itemId: id }) }),
+  z.object({ type: z.literal("MarkDone"), params: z.object({ itemId: id }) }),
+]);
+export type CardAction = z.infer<typeof CardAction>;
+export const ActionRequest = z.object({ action: CardAction, confirmed: z.boolean(), idempotencyKey: z.string().min(8).max(100) });
+export type ActionRequest = z.infer<typeof ActionRequest>;
+
+/** Actions that send something to other people: the server requires `confirmed: true`. */
+export const OUTBOUND = new Set<CardAction["type"]>(["SendReply", "ApprovePR", "RequestChanges", "CommentPR", "CommentIssue", "CloseIssue", "RSVP", "MoveEvent", "SendNudge"]);
+
+/** The item as the client sees it. */
+export type FeedItem = {
+  id: string;
+  source: Source;
+  type: ActionType;
+  title: string;
+  summary: string;
+  why: string | null;
+  priority: Priority;
+  dueAt: string | null;
+  url: string;
+  meta: Record<string, unknown>;
+  status: "open" | "snoozed" | "done" | "dismissed" | "closed";
+  snoozedUntil: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  version: number;
+};
+
+export type Stats = { open: number; now: number; snoozed: number; burned: number; burnedWeek: number; minutesToday: number };
+export type ConnectionInfo = { toolkit: Source; status: "initiated" | "active" | "failed" | "expired" | "none"; lastSyncAt: string | null };
+export type FeedResponse = { items: FeedItem[]; snoozed: FeedItem[]; burned: FeedItem[]; stats: Stats; connections: ConnectionInfo[]; demo: boolean; syncedAt: string | null };

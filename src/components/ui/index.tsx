@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode, AnchorHTMLAttributes, InputHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode, AnchorHTMLAttributes, InputHTMLAttributes, Ref } from "react";
 
 export type Toolkit = "gmail" | "github" | "googlecalendar" | "slack" | string;
 export type PriorityName = "urgent" | "high" | "normal" | "low";
@@ -163,12 +163,13 @@ export function FeedRow({
 /* AskBar: raised input with `/` hint and violet-soft focus wash. */
 export function AskBar({
   className,
+  ref,
   ...rest
-}: InputHTMLAttributes<HTMLInputElement>) {
+}: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
   return (
     <label className={cx("ab-ask", className)}>
       <span className="ab-label">Ask</span>
-      <input type="text" aria-label="Ask Actionbox" {...rest} />
+      <input ref={ref} type="text" aria-label="Ask Actionbox" {...rest} />
       <span className="ab-kbd">/</span>
     </label>
   );
