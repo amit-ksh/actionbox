@@ -1,0 +1,66 @@
+/* Landing animations, ported from Main.dc.html (scoped to .ab-landing). Ink-section greys are the Ink theme tokens. */
+.ab-landing {
+  --ink-line-soft: #2e2e2e;
+  --ink-ink-muted: #9a979a;
+  --ink-surface-sunk: #1f1f1f;
+  --burn-bg: var(--lime);
+  --burn-op: 0.35;
+  background: var(--paper);
+  color: var(--ink);
+}
+.ab-landing a { color: var(--ink); }
+.ab-landing a:hover { color: var(--violet-ink); }
+.ab-landing [data-burn-root].is-burned { --burn-bg: var(--paper); --burn-op: 1; }
+.ab-landing .l-burn-only { display: none; }
+.ab-landing [data-burn-root].is-burned .l-burn-only { display: block; }
+.ab-landing [data-burn-root].is-burned span.l-burn-only { display: inline; }
+.ab-landing [data-burn-root].is-burned .l-chat-only { display: none; }
+.ab-landing [data-burn-root] [style*="opacity: var(--burn-op)"] { transition: opacity 420ms; }
+
+@keyframes l-pxin { 0% { opacity: 0 } 35% { opacity: 1; background: var(--ink-ink-muted) } 60% { background: var(--ink-muted) } 100% { opacity: 1; background: var(--ink) } }
+@keyframes l-wordin { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
+@keyframes l-pop { from { opacity: 0; transform: translateY(40px) scale(.85) } to { opacity: 1; transform: none } }
+@keyframes l-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+@keyframes l-lift { 0%, 20% { transform: translateZ(2px) } 45%, 75% { transform: translateZ(74px) } 100% { transform: translateZ(2px) } }
+@keyframes l-spin { 0%, 100% { transform: rotateX(-30deg) rotateY(-45deg) } 50% { transform: rotateX(-30deg) rotateY(-35deg) } }
+@keyframes l-draw { from { stroke-dashoffset: 400 } to { stroke-dashoffset: 0 } }
+@keyframes l-flow { to { stroke-dashoffset: -24 } }
+@keyframes l-ride { 0% { offset-distance: 0%; opacity: 0 } 10%, 85% { opacity: 1 } 100% { offset-distance: 100%; opacity: 0 } }
+@keyframes l-marq { to { transform: translateX(-50%) } }
+@keyframes l-up { to { transform: translateY(-50%) } }
+@keyframes l-ember { 0% { opacity: 1; transform: translate(0, 0) } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) } }
+@keyframes l-drop { 0% { opacity: 0; transform: translateY(-14px) } 20%, 80% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(10px) } }
+
+.ab-landing .px { opacity: 0; animation: l-pxin .5s steps(3) forwards; }
+.ab-landing .w { display: inline-block; opacity: 0; animation: l-wordin .5s cubic-bezier(.2, .8, .2, 1) forwards; }
+.ab-landing .pop { opacity: 0; animation: l-pop .7s cubic-bezier(.2, .9, .3, 1.2) forwards; }
+.ab-landing .bob { animation: l-bob 4s ease-in-out infinite; }
+.ab-landing .cube { transform-style: preserve-3d; animation: l-spin 9s ease-in-out infinite; }
+.ab-landing .face { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); transform-style: preserve-3d; outline: 3px solid var(--ink); }
+.ab-landing .lifter { animation: l-lift 5s cubic-bezier(.5, 0, .3, 1) infinite; }
+.ab-landing .chart { stroke-dasharray: 400; animation: l-draw 3s steps(14) infinite; }
+.ab-landing .cable { stroke-dasharray: 8 16; animation: l-flow .8s linear infinite; }
+.ab-landing .rider { position: absolute; left: 0; top: 0; offset-path: path('M150 372 C 150 470, 250 500, 330 452 S 400 380, 430 400'); offset-rotate: 0deg; animation: l-ride 3.6s linear infinite; opacity: 0; }
+.ab-landing .marq { animation: l-marq 28s linear infinite; }
+.ab-landing .up { animation: l-up 18s linear infinite; }
+.ab-landing .up2 { animation: l-up 24s linear infinite; }
+.ab-landing .ember { animation: l-ember 2.4s ease-out infinite; }
+.ab-landing .drop { animation: l-drop 3s ease-in-out infinite; }
+.ab-landing .btn { transition: transform .12s, box-shadow .12s; cursor: pointer; }
+.ab-landing .btn:hover { transform: translate(-1px, -1px); }
+.ab-landing .btn:active { transform: translate(3px, 3px); box-shadow: var(--shadow-pressed) !important; }
+.ab-landing .brk { text-decoration: none; }
+.ab-landing .brk:hover { background: var(--urgent); color: var(--paper) !important; }
+
+/* Small screens: scale the hero scene to fit, tighten section padding. */
+@media (max-width: 700px) {
+  .ab-landing header, .ab-landing section { padding-left: 20px !important; padding-right: 20px !important; }
+  .ab-landing .l-scene { transform: scale(.56); transform-origin: top left; margin-bottom: -246px; margin-right: -273px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-landing .px, .ab-landing .w, .ab-landing .pop { animation: none; opacity: 1; }
+  .ab-landing .px { background: var(--ink); }
+  .ab-landing .bob, .ab-landing .cube, .ab-landing .lifter, .ab-landing .chart, .ab-landing .cable, .ab-landing .marq, .ab-landing .up, .ab-landing .up2, .ab-landing .ember, .ab-landing .drop, .ab-landing .rider { animation: none; }
+  .ab-landing .rider { display: none; }
+}
