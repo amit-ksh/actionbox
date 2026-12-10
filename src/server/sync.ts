@@ -7,6 +7,9 @@ import { ADAPTERS } from "./adapters";
 import { classify, draftReplies } from "./classify";
 import { contentHash } from "./items";
 
+/** Bump when adapters or classification rules change, so stored items are classified again on the next sync. */
+const CLASSIFIER_VERSION = 2;
+
 export type SyncResult = { toolkit: Source; fetched: number; kept: number; dropped: number; unchanged: number; closed: number; provider: string; ms: number };
 
 /**
@@ -28,7 +31,7 @@ export async function syncToolkit(userId: string, toolkit: Source, deadlineMs = 
         .where(and(eq(actionItems.userId, userId), eq(actionItems.source, toolkit), inArray(actionItems.externalId, ids)))
     : [];
   const byId = new Map(existing.map((e) => [e.externalId, e]));
-  const changed = events.filter((e) => byId.get(e.externalId)?.contentHash !== contentHash([e.title, e.body, e.meta]));
+  const changed = events.filter((e) => byId.get(e.externalId)?.contentHash !== contentHash([CLASSIFIER_VERSION, e.title, e.body, e.meta]));
   const unchanged = events.length - changed.length;
 
   let kept = 0, dropped = 0, provider = "none";
@@ -61,7 +64,7 @@ export async function syncToolkit(userId: string, toolkit: Source, deadlineMs = 
       if (!meta.drafts && c.type === "reply_needed") {
         meta.drafts = { concise: "Thanks, got it. I'll get back to you shortly.", friendly: "Thanks so much for this! I'll take a look and get back to you soon.", decline: "Thanks for reaching out. I can't take this on right now." };
       }
-      const hash = contentHash([e.title, e.body, e.meta]);
+      const hash = contentHash([CLASSIFIER_VERSION, e.title, e.body, e.meta]);
       const values = {
         userId,
         source: toolkit,
