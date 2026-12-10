@@ -1,0 +1,42 @@
+﻿# Composer cloud setup (Kiro via aws-amplify skill, owner approved Transcribe) 2026-12-10 21:11:28 +05:30
+> backend user edit --env preview --id <owner> --email-verified
+OK Updated sign-in user ksamit1110@gmail.com (Ve48LVY7jxUyJMQEPP0YLSMWeI6Ul8fq) in environment 'preview' of app 'actionbox'
+> iam create-role Amplify-actionbox-preview-runtime
+arn:aws:iam::344323018165:role/Amplify-actionbox-preview-runtime
+> iam put-role-policy actionbox-runtime
+
+> amplifygen3 env edit --env preview --role-arn <runtime> --role-permissions-mode full
+OK Updated environment 'preview' in app 'actionbox'
+  � role-arn:              arn:aws:iam::344323018165:role/Amplify-actionbox-preview-runtime
+  � role-permissions-mode: FULL
+
+> aws amplifygen3 deploy --env preview
+Deploying to App "actionbox"
+-> Uploading files
+OK Files uploaded in 2.2s
+
+DeploymentID z69pvpj14h created in Environment preview!
+  Visit:    https://preview-wbqf--actionbox.amplify.app
+  Monitor:  https://us-east-1.console.aws.amazon.com/amplifygen3/apps/actionbox/deployments/preview/z69pvpj14h
+  -> Queued...
+  -> In progress...
+  OK Migrations applied in 8.0s (0 applied, 2 skipped)
+  OK Built in 30s
+  OK Deployed in 8.2s
+  OK Deployment succeeded! (49s)
+OK Backend READY on branch source-upload: no new migrations, 2 already applied; /health answers 200 after 4s
+OK https://preview-wbqf--actionbox.amplify.app answers 200 after 8s
+aws : The change reaches all visitors in about 5 to 10 seconds.
+At line:1 char:65
++ ... 2;$env:PATH"; $o = (aws amplifygen3 deploy --env preview 2>&1 | Out-S ...
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (The change reac... to 10 seconds.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+# Preview check as throwaway user 2026-12-10 21:13:50 +05:30
+OK Created sign-in user kiro-check-87974@actionbox-e2e.dev (ULJUJbNEOzjgfQSPRFnPaerfqimZfvRI) in environment 'preview' of app 'actionbox'
+sign-in: 200
+ai/ping: 200 {"ok":true,"provider":"openui","setting":"openui","model":"google/gemini-3.6-flash-free","text":"ok","ms":1006}
+compose: 200  {"kind":"none","app":"googlecalendar","source":"rules","reason":"Google Calendar isn't connected.","question":"Connect Google Calendar, then try again.","connect":"googlecalendar"}
+transcribe: 200 {"text":"At gmail. Email Pri of the Q1 deck link and ask her to review it by Friday."}
+OK Deleted sign-in user kiro-check-87974@actionbox-e2e.dev (ULJUJbNEOzjgfQSPRFnPaerfqimZfvRI) from environment 'preview' of app 'actionbox'
