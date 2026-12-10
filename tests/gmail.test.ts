@@ -7,7 +7,7 @@ const { generateText } = vi.hoisted(() => ({
   }),
 }));
 vi.mock("ai", async (orig) => ({ ...(await orig<typeof import("ai")>()), generateText }));
-vi.mock("@/server/llm", () => ({ fastModel: () => ({ model: {}, provider: "bedrock" }) }));
+vi.mock("@/server/llm", async (orig) => ({ ...(await orig<typeof import("@/server/llm")>()), fastModel: () => ({ model: {}, provider: "openui" }) }));
 vi.mock("@/server/db", () => ({ db: async () => { throw new Error("no db in unit tests"); } }));
 
 import { eventIdFromText, gmailToEvent, isBulk, parseWhen, stripAddresses } from "@/server/gmail-parse";

@@ -89,9 +89,58 @@ function render(src, scope) {
   return out;
 }
 
-let markup = render(blob(body), data);
+// Blob paths also live in the design's data (logos in the cube, demo rows, catalogue, integrations,
+// burn log), so map them after rendering, not only in the static body.
+let markup = blob(render(body, data));
+if (markup.includes("/_blob/")) throw new Error("unmapped /_blob/ path left in the markup");
 
-// Colours -> tokens (the landing always renders in the light "Paper" theme; ink sections use the Ink values).
+// Theme islands. The landing follows the user's theme, but some surfaces are fixed brand pieces:
+// ink bands (background ink + paper text) and violet/lime fills, whose text is always ink.
+// They get data-theme="light", which re-declares the Paper tokens on that element (globals.css),
+// so they look the same in both themes. A top-level island's own border and shadow use --edge
+// (the page's line colour, inherited from .ab-landing) so its outline still flips with the theme.
+const ISLAND = /(^|;)\s*background: (#0a0a0a; color: #ebe9e9|#a56cfe|#d0f500)\b/;
+const VOID = new Set(["img", "br", "hr", "input", "meta", "link", "source", "wbr"]);
+const stack = [];
+const edge = (style) => style.split(";").map((d) => (/^\s*(border[\w-]*|box-shadow|outline)\s*:/.test(d) ? d.replace(/#0a0a0a/g, "var(--edge)") : d)).join(";");
+markup = markup.replace(/<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|[^>"])*)>/g, (m, close, tag, attrs) => {
+  if (close) {
+    const top = stack.pop();
+    if (!top || top.tag !== tag) throw new Error(`unbalanced </${tag}> (open: ${top?.tag})`);
+    return m;
+  }
+  const style = /style="([^"]*)"/.exec(attrs)?.[1] ?? "";
+  const island = ISLAND.test(style);
+  const nested = stack.some((t) => t.island);
+  let out = m;
+  if (island) {
+    if (!nested) out = out.replace(/style="([^"]*)"/, (_, st) => `style="${edge(st)}"`);
+    out = out.replace(/^<([\w-]+)/, '<$1 data-theme="light"');
+  }
+  if (!VOID.has(tag.toLowerCase()) && !attrs.trimEnd().endsWith("/")) stack.push({ tag, island });
+  return out;
+});
+if (stack.length) throw new Error(`unclosed tags: ${stack.map((t) => t.tag).join(",")}`);
+
+// Contrast fixes found by scripts/e2e-landing.mjs:
+// - skyline caption sits on the pixel blocks (and partly on paper on phones): give it an ink plate.
+// - red on urgent-soft / surface-sunk is ~4.3:1 in Paper: use solid red chips with paper text.
+// - the dimmed (35%) action rows are a preview of the burned state; hidden from assistive tech until shown.
+const fix = (from, to) => { if (!markup.includes(from)) throw new Error(`fix target missing: ${from.slice(0, 60)}`); markup = markup.replaceAll(from, to); };
+fix('<p style="position: absolute; right: 48px; bottom: 24px; margin: 0; max-width: 360px; color: #ebe9e9;', '<p style="position: absolute; right: 48px; bottom: 24px; margin: 0; max-width: 360px; background: #0a0a0a; padding: 8px 10px; color: #ebe9e9;');
+fix("border: 1.5px solid #c8161d; background: #f6d3d4; color: #c8161d;", "border: 1.5px solid #c8161d; background: #c8161d; color: #ebe9e9;");
+fix('<span style="color: #c8161d">−90</span>', '<span style="background: #c8161d; color: #ebe9e9; padding: 0 3px">−90</span>');
+markup = markup.replace(/<div style="([^"]*opacity: var\(--burn-op\))">/g, '<div data-burn-ghost aria-hidden="true" style="$1">');
+if (!markup.includes("data-burn-ghost")) throw new Error("burn demo rows not found");
+
+// Theme toggle slot in the top bar, before OPEN THE APP (ThemeSlot portals the React toggle into it).
+fix('<a href="Dashboard.dc.html" class="brk" style="font-family: \'JetBrains Mono\', monospace; font-size: 13px;', '<span data-theme-slot style="display: inline-flex; width: 36px; height: 36px; flex: none"></span><a href="Dashboard.dc.html" class="brk" style="font-family: \'JetBrains Mono\', monospace; font-size: 13px;');
+
+// App logos always sit on white (design: AppLogo tile), also in the dark theme.
+markup = markup.replace(/<img ([^>]*?)style="([^"]*?)background: #ffffff/g, '<img $1style="$2background: LOGO_BG');
+markup = markup.replace(/background: #ffffff([^"]*)"><img src="https:\/\/logos\.composio\.dev/g, 'background: LOGO_BG$1"><img src="https://logos.composio.dev');
+
+// Colours -> tokens. Theme-following everywhere except inside the islands above (Paper values there).
 const COLOR = {
   "#ebe9e9": "var(--paper)", "#ffffff": "var(--surface)", "#0a0a0a": "var(--ink)", "#5e5b5e": "var(--ink-muted)", "#cfcccd": "var(--line-soft)",
   "#a56cfe": "var(--violet)", "#6a2fe0": "var(--violet-ink)", "#e3d3ff": "var(--violet-soft)", "#d0f500": "var(--lime)", "#c8161d": "var(--urgent)",
@@ -103,6 +152,7 @@ markup = markup.replace(/#[0-9a-fA-F]{6}\b/g, (h) => {
   if (!t) throw new Error(`no token for ${h}`);
   return t;
 });
+markup = markup.replaceAll("LOGO_BG", "var(--logo-bg)");
 markup = markup
   .replace(/'Inter Tight', sans-serif/g, "var(--font-display)")
   .replace(/Inter, 'Helvetica Neue', Arial, sans-serif/g, "var(--font-sans)")
@@ -118,7 +168,9 @@ markup = markup
   .replace(/<button type="button" onClick=""/g, '<button type="button" data-burn-toggle aria-pressed="false"');
 const FOOT = { Inbox: "/inbox", "Action cards": "#cards", "Ask actionbox": "/ask", Pricing: "#pricing", Gmail: "#apps", GitHub: "#apps", "Google Calendar": "#apps", "Slack (soon)": "#apps", Docs: "https://github.com", OpenUI: "https://www.openui.com", Composio: "https://composio.dev", "GitHub repo": "https://github.com" };
 markup = markup.replace(/<a href="#" style="color: var\(--paper\); text-decoration: none; font-size: 14px">([^<]+)<\/a>/g, (_, t) => `<a href="${FOOT[t] ?? "#"}" style="color: var(--paper); text-decoration: none; font-size: 14px">${t}</a>`);
-markup = markup.replace(/<section style="background: var\(--ink\); color: var\(--paper\); padding: 96px 48px">/, '<section data-burn-root style="background: var(--ink); color: var(--paper); padding: 96px 48px">');
+if (!/<section data-theme="light" style="background: var\(--ink\); color: var\(--paper\); padding: 96px 48px">/.test(markup)) throw new Error("burn demo section not found");
+markup = markup.replace(/<section data-theme="light" style="background: var\(--ink\); color: var\(--paper\); padding: 96px 48px">/, '<section data-burn-root data-theme="light" style="background: var(--ink); color: var(--paper); padding: 96px 48px">');
+if (!markup.includes('<div aria-hidden="true" style="position: relative; width: 620px; height: 560px; flex: none">')) throw new Error("hero scene not found");
 markup = markup.replace('<div aria-hidden="true" style="position: relative; width: 620px; height: 560px; flex: none">', '<div aria-hidden="true" class="l-scene" style="position: relative; width: 620px; height: 560px; flex: none">');
 markup = markup.replace(/\n\s*\n/g, "\n");
 

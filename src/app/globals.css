@@ -2,8 +2,9 @@
 @import "./components.css";
 
 /* Actionbox design tokens: design/design-system/project/tokens.json (docs/07 §1).
-   Raw values live only here. Components read the variables. */
-:root {
+   Raw values live only here. Components read the variables.
+   [data-theme="light"] re-declares the Paper values on a nested element (a fixed light island). */
+:root, [data-theme="light"] {
   --paper: #ebe9e9;
   --surface: #ffffff;
   --surface-sunk: #e0dede;

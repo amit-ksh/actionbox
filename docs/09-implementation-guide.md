@@ -222,23 +222,25 @@ await session.execute("GMAIL_FETCH_EMAILS", { query: "is:unread in:inbox newer_t
 - **Triggers (stretch):** `composio.triggers.create(userId, "GMAIL_NEW_GMAIL_MESSAGE", {...})`, `composio.triggers.setWebhookSubscription({ webhookUrl: <production URL>/api/webhooks/composio })`. The handler runs `composio.triggers.parse(req, { verifySecret })` and **answers 2xx within 3 s**, using Next's `after()` for the classify work.
 - Logos: `https://logos.composio.dev/api/{toolkit}` ✅.
 
-## 8. LLM: OpenUI gateway (render) + Bedrock (classify, drafts)
+## 8. LLM: OpenUI gateway (render, classify, drafts) + Bedrock (selectable)
+
+Classification and drafts run on the **OpenUI gateway** by default. **Bedrock stays connected** (`actionbox_ai` integration, Nova Micro) and is selected with `AI_PROVIDER=bedrock` (for the AWS submission).
 
 ```ts
 // src/server/llm.ts
-import { createOpenAI } from "@ai-sdk/openai";
-import { createAmazonBedrock } from "@ai-sdk/amazon-bedrock";
-import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
-
 export const openui = createOpenAI({ baseURL: "https://api.thesys.dev/v1", apiKey: process.env.THESYS_API_KEY });   // ✅ OpenUI AI SDK guide
-const bedrock = createAmazonBedrock({ region: process.env.BEDROCK_REGION, credentialProvider: fromNodeProviderChain() }); // ✅ aws-amplify skill
-export const fastModel = bedrock((process.env.BEDROCK_MODEL_ID ?? process.env.AI_MODEL_ID)!);
+// AI_PROVIDER = "openui" | "bedrock". Unset: openui when THESYS_API_KEY is set, else bedrock when BEDROCK_REGION is injected.
+// Bedrock: createAmazonBedrock({ region: BEDROCK_REGION, credentialProvider: fromNodeProviderChain() }) ✅ aws-amplify skill
+export function fastModel(): { model; provider: "openui" | "bedrock" } | null;
+export async function generateObject({ fm, schema, instructions, prompt, maxOutputTokens, abortSignal });
 ```
-- **Classify** (batch of 10–20) with `generateObject({ model: fastModel, schema, instructions, prompt })`. AI SDK 7 names: `instructions` (not `system`) and `maxOutputTokens` ✅. Event bodies go inside `<event>` tags, labelled as untrusted data.
-- **Draft replies** (tone variants): `generateText` on `fastModel`.
+- `AI_PROVIDER` is a plain variable: `aws amplifygen3 var set AI_PROVIDER openui -e preview -e production` (and in `.env.local`). Switch to Bedrock with `var set AI_PROVIDER bedrock` plus a redeploy. There is no Bedrock API key path: `BEDROCK_API_KEY` belonged to another account and was removed.
+- **Structured output:** the gateway ignores OpenAI `json_schema` `response_format` and answers in prose, so `generateObject` puts the Zod schema's JSON Schema in the instructions, extracts the JSON and Zod-parses it. On Bedrock it uses `generateText` + `Output.object` (with the same lenient parse if the object fails). Verified 2026-12-10: 3 synthetic events classified in ~2.4 s, drafts in ~2 s on `google/gemini-3.6-flash-free`.
+- **Classify** (batch of 10–20) via `generateObject`. AI SDK 7 names: `instructions` (not `system`) and `maxOutputTokens` ✅. Event bodies go inside `<event>` tags, labelled as untrusted data. Deterministic rules (invites, bulk mail) skip the model; any model failure falls back to the heuristic.
+- **Draft replies** (concise / friendly / decline): `generateObject` on `fastModel`, canned replies on failure.
 - **Render a card:** `streamText({ model: openui.chat(process.env.OPENUI_MODEL!), instructions: generateSystemPrompt({ cloud: true, library }) + RULES, prompt, abortSignal: AbortSignal.timeout(12_000), onFinish: cache })`, then `toTextStreamResponse()`. The client accumulates chunks and passes them to `<Renderer>`. On failure it falls back to `templates[type](item)`.
 - **Ask:** the same as render, with read-only context.
-- First call each Bedrock model once in the console playground, because Marketplace models subscribe on first use ✅. Bedrock routes are public URLs, so require sign-in on them.
+- `/api/ai/ping` (signed in only) reports `{provider, setting, model}`. Bedrock routes are public URLs, so require sign-in on them.
 
 ## 9. Actions endpoint
 Same contract as before: parse `ActionRequest`, check idempotency, load the item **for this user**, check that its IDs match the stored `meta`, require `confirmed` for outbound actions, run the executor (or simulate it in demo mode), log the action, update the item. Client: TanStack `useMutation` with an optimistic remove and a rollback toast.

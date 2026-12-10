@@ -1,13 +1,19 @@
-/* Landing animations, ported from Main.dc.html (scoped to .ab-landing). Ink-section greys are the Ink theme tokens. */
+/* Landing animations, ported from Main.dc.html (scoped to .ab-landing). Ink-section greys are the Ink theme tokens.
+   The page follows the user's theme. Ink bands and violet/lime fills carry data-theme="light" (Paper tokens),
+   so text on them stays ink in both themes; --edge is the page's line colour for an island's own outline. */
 .ab-landing {
   --ink-line-soft: #2e2e2e;
   --ink-ink-muted: #9a979a;
   --ink-surface-sunk: #1f1f1f;
+  --edge: var(--line);
   --burn-bg: var(--lime);
   --burn-op: 0.35;
   background: var(--paper);
   color: var(--ink);
 }
+.ab-landing [data-theme="light"] { color: var(--ink); }
+/* Bare app logos (no tile of their own) get a white backing in the dark theme so dark marks stay visible. */
+[data-theme="dark"] .ab-landing img[src^="https://logos.composio.dev"]:not([style*="background"]) { box-sizing: border-box; padding: 2px; border-radius: var(--radius-xs); background: var(--logo-bg); }
 .ab-landing a { color: var(--ink); }
 .ab-landing a:hover { color: var(--violet-ink); }
 .ab-landing [data-burn-root].is-burned { --burn-bg: var(--paper); --burn-op: 1; }
