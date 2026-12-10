@@ -30,15 +30,26 @@ export function composio() {
 
 export const composioConfigured = () => Boolean(process.env.COMPOSIO_API_KEY);
 
-/** Starts Composio's hosted OAuth for one toolkit. Composio user id = Amplify user id. */
-export async function authorize(userId: string, toolkit: Source, callbackUrl: string) {
+/**
+ * Starts Composio's hosted OAuth for one toolkit. Composio user id = Amplify user id.
+ * `link` carries the callback URL so the user comes back to Actionbox. The auth config is
+ * COMPOSIO_AUTH_CONFIG_<TOOLKIT> when set, else the project's Composio-managed one (created once).
+ */
+const _authConfigs = new Map<string, string>();
+async function authConfigFor(toolkit: Source): Promise<string> {
+  const fromEnv = process.env[`COMPOSIO_AUTH_CONFIG_${toolkit.toUpperCase()}`];
+  if (fromEnv) return fromEnv;
+  const cached = _authConfigs.get(toolkit);
+  if (cached) return cached;
   const c = composio();
-  const authConfigId = process.env[`COMPOSIO_AUTH_CONFIG_${toolkit.toUpperCase()}`];
-  if (authConfigId) {
-    const req = await c.connectedAccounts.link(userId, authConfigId, { callbackUrl });
-    return { id: req.id, redirectUrl: req.redirectUrl ?? null };
-  }
-  const req = await c.toolkits.authorize(userId, toolkit);
+  const list = await c.authConfigs.list({ toolkit, isComposioManaged: true, limit: 1 });
+  const id = list.items[0]?.id ?? (await c.authConfigs.create(toolkit, { type: "use_composio_managed_auth" })).id;
+  _authConfigs.set(toolkit, id);
+  return id;
+}
+
+export async function authorize(userId: string, toolkit: Source, callbackUrl: string) {
+  const req = await composio().connectedAccounts.link(userId, await authConfigFor(toolkit), { callbackUrl });
   return { id: req.id, redirectUrl: req.redirectUrl ?? null };
 }
 

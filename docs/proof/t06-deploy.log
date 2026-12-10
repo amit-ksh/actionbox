@@ -1,0 +1,47 @@
+﻿# T-06 preview redeploy with new Composio key (Kiro via aws-amplify skill) 2026-12-10 16:48:57 +05:30
+
+> aws amplifygen3 deploy --env preview
+Deploying to App "actionbox"
+-> Uploading files
+OK Files uploaded in 1.9s
+
+DeploymentID nuj6nbipm1 created in Environment preview!
+  Visit:    https://preview-wbqf--actionbox.amplify.app
+  Monitor:  https://us-east-1.console.aws.amazon.com/amplifygen3/apps/actionbox/deployments/preview/nuj6nbipm1
+  -> Queued...
+  -> In progress...
+  OK Migrations applied in 8.3s (0 applied, 1 skipped)
+  OK Built in 16s
+  OK Deployed in 8.2s
+  OK Deployment succeeded! (35s)
+OK Backend READY on branch source-upload: no new migrations, 1 already applied; /health answers 200 after 1s
+OK https://preview-wbqf--actionbox.amplify.app answers 200 after 2s
+aws : The change reaches all visitors in about 5 to 10 seconds.
+At line:1 char:138
++ ... lect -Last 3; $o = (aws amplifygen3 deploy --env preview 2>&1 | Out-S ...
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (The change reac... to 10 seconds.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+# redeploy with connectedAccounts.link fix 2026-12-10 16:51:31 +05:30
+Deploying to App "actionbox"
+-> Uploading files
+OK Files uploaded in 2.0s
+
+DeploymentID pa1ezi7lij created in Environment preview!
+  Visit:    https://preview-wbqf--actionbox.amplify.app
+  Monitor:  https://us-east-1.console.aws.amazon.com/amplifygen3/apps/actionbox/deployments/preview/pa1ezi7lij
+  -> Queued...
+  -> In progress...
+  OK Migrations applied in 23s (0 applied, 1 skipped)
+  OK Built in 18s
+  OK Deployed in 8.1s
+  OK Deployment succeeded! (52s)
+OK Backend READY on branch source-upload: no new migrations, 1 already applied; /health answers 200 after 1s
+OK https://preview-wbqf--actionbox.amplify.app answers 200 after 2s
+aws : The change reaches all visitors in about 5 to 10 seconds.
+At line:1 char:279
++ ... ect -First 5; $o = (aws amplifygen3 deploy --env preview 2>&1 | Out-S ...
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (The change reac... to 10 seconds.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
