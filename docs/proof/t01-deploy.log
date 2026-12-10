@@ -1,0 +1,20 @@
+# T-01 deploy to preview (Kiro via aws-amplify skill) 2026-12-10T15:40:49.2592802+05:30
+
+$ aws amplifygen3 deploy
+Deploying to App "actionbox"
+-> Uploading files
+OK Files uploaded in 2.1s
+
+DeploymentID xpw532zcj7 created in Environment preview!
+  Visit:    https://preview-wbqf--actionbox.amplify.app
+  Monitor:  https://us-east-1.console.aws.amazon.com/amplifygen3/apps/actionbox/deployments/preview/xpw532zcj7
+  -> Queued...
+  -> In progress...
+  OK No migrations to apply in 1m 06s
+  OK Built in 13s
+  OK Deployed in 7.1s
+  OK Deployment succeeded! (1m 30s)
+OK Backend READY on branch source-upload: no migrations to apply; /health answers 200 after 4s
+OK https://preview-wbqf--actionbox.amplify.app answers 200 after 5s
+The change reaches all visitors in about 5 to 10 seconds.
+(exit 0)

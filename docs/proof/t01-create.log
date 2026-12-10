@@ -1,0 +1,51 @@
+# T-01 create (Kiro via aws-amplify skill) 2026-12-10T15:24:16.3631721+05:30
+
+$ aws amplifygen3 app get --app actionbox
+App 'actionbox' not found. (exit 249)
+
+$ aws amplifygen3 create --name actionbox --yes
+Waiting for IAM role to become available...
+
+OK App 'actionbox' created successfully.
+
+Configuration file created:
+    amplify.jsonc
+
+Website URL will be created after the first deployment.
+
+Environments created:
+  - preview  (default)
+  - production
+
+Next:
+  Deploy to preview:
+    aws amplifygen3 deploy
+  Deploy to production:
+    aws amplifygen3 deploy -e production
+  Change app settings (build commands, WAF):
+    aws amplifygen3 app edit
+
+Using an AI coding agent? Install the Amplify Gen 3 skill so the agent knows the Gen 3 commands and config:
+    aws agent-toolkit add-skill --skill-name aws-amplify
+(exit 0)
+
+--- amplify.jsonc after create ---
+{
+  "name": "actionbox",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  }
+}
+
+$ aws amplifygen3 local backend add
+Installing @aws-amplifygen3/backend-client-js, @aws-amplifygen3/auth-js, @aws-amplifygen3/postgrest-js, @aws-amplifygen3/db-js...
+Using an AI coding agent? Install the Amplify Gen 3 skill so the agent knows the Gen 3 commands and config:
+  aws agent-toolkit add-skill --skill-name aws-amplify
+{"ok": true, "data": {"app": "actionbox", "type": "fullstack", "config": "amplify.jsonc (updated)", "path": "D:\\personal\\apps\\burn-out\\actionbox", "client_sdk": "installed @aws-amplifygen3/backend-client-js, @aws-amplifygen3/auth-js, @aws-amplifygen3/postgrest-js, @aws-amplifygen3/db-js"}, "next_steps": ["Add SQL files to migrations/", "aws amplifygen3 local run", "aws amplifygen3 deploy"]}
+(exit 0)

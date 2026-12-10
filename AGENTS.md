@@ -37,6 +37,8 @@ Next.js **16.2+** (App Router, TS, `src/`) on **AWS Amplify Gen 3** (`aws amplif
 - Keep `docs/PROGRESS.md` and the `docs/10-task-backlog.md` checkboxes updated.
 
 ## Commands
+On this machine, put `C:\Program Files\Amazon\AWSCLIV2` first on `PATH` before calling `aws` (PowerShell: `$env:PATH = "C:\Program Files\Amazon\AWSCLIV2;$env:PATH"`). The older CLI on `PATH` has no `amplifygen3`.
+`local run` starts the dev server on the port it prints (it was 3002 here, next to the gateway on 3001), not always 3000.
 ```bash
 aws amplifygen3 app list                     # credentials check
 aws amplifygen3 local run                    # local Postgres + auth + Next dev server
@@ -54,3 +56,21 @@ npx @openuidev/cli@latest generate src/openui/library.tsx --spec --out src/openu
 ## Design references
 - Design system: https://claude.ai/artifact/U7W5H1R85qvYLQV5W5VJy7 (source `design/design-system/project/`)
 - Landing page and dashboard: https://claude.ai/artifact/GEqS5Mq18SkCKH4bRjG1HF (source `design/canvas/project/*.dc.html`, plain HTML and CSS to port)
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

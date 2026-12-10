@@ -6,7 +6,7 @@ P0 = must, P1 = should, P2 = stretch. References point to the docs holding the d
 
 ## Phase 0: Foundations (Dec 10–12)
 - [x] **T-00 Agent Toolkit + aws-amplify skill** (P0, 15m, *owner + agent*): `aws agent-toolkit list-installed-skills` shows `aws-amplify`, and the agent confirms it can load the skill. Save the screenshot to `docs/proof/`. ✔ Proof exists, and every later Amplify step goes through the skill.
-- [ ] **T-01 Scaffold on Amplify Gen 3** (P0, 1.5h): `create-next-app` (Next ≥ 16.2, `--no-cache-components`), `aws amplifygen3 create --name actionbox`, `local init --type fullstack` (or `local backend add`), deps (09 §1), `engines.node >= 22.22.3`, Node 24. First `aws amplifygen3 deploy` to **preview**. ✔ The preview URL from the CLI serves the page, and `local run` works.
+- [x] **T-01 Scaffold on Amplify Gen 3** (P0, 1.5h): `create-next-app` (Next ≥ 16.2, `--no-cache-components`), `aws amplifygen3 create --name actionbox`, `local init --type fullstack` (or `local backend add`), deps (09 §1), `engines.node >= 22.22.3`, Node 24. First `aws amplifygen3 deploy` to **preview**. ✔ The preview URL from the CLI serves the page, and `local run` works.
 - [ ] **T-02 Design tokens and fonts** (P0, 1h): `@theme` from 07 §1, the dark block, next/font. ✔ The token page shows both themes.
 - [ ] **T-03 UI components** (P0, 3h): the 07 §3 list. ✔ `/dev/ui` matches the design-system previews.
 - [ ] **T-04 DB migrations + RLS + sign-in** (P0, 2.5h): migrations from 09 §4 (`local migration create/apply`), grants, RLS and policies, `amplify.jsonc` `backend.auth` (email/password, plus Google if the owner made a client), login page + `createServerAuth` helper, `db-js` + Drizzle. ✔ Sign up, in and out works locally and on preview, and `local db lint` is clean.

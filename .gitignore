@@ -21,3 +21,20 @@ next-env.d.ts
 Thumbs.db
 *.log
 !docs/proof/*.log
+
+# from create-next-app
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+*.pem
+.vercel
+
+# planner files (not committed)
+.agents/
+
+
+/amplify.local.json

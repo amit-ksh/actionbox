@@ -28,7 +28,8 @@ aws amplifygen3 app list                         # verifies credentials
 npx create-next-app@latest actionbox-app --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --no-cache-components
 cd actionbox-app
 npm install next@^16.2
-aws amplifygen3 local init --type fullstack      # adds backend: amplify.jsonc, migrations/, db-js + client SDK  (⚠️ confirm flags with the skill: `local backend add` is the variant for an app that already exists)
+aws amplifygen3 create --name actionbox          # detects Next.js, writes amplify.jsonc (deploy.build = npx @aws-amplifygen3/adapter-nextjs), creates preview + production
+aws amplifygen3 local backend add                # per aws-amplify skill (backend-add.md / backend-local-setup.md): the app already has amplify.jsonc, so this adds "backend": {}, migrations/, .secrets/ and the client SDKs (backend-client-js, auth-js, postgrest-js, db-js). `local init --type fullstack` is for a folder without amplify.jsonc.
 aws amplifygen3 local run                        # starts the local Postgres + auth stack and the Next dev server
 ```
 Then add the app dependencies:
@@ -37,10 +38,10 @@ npm add @composio/core @openuidev/react-lang @openuidev/lang-core @openuidev/rea
   ai @ai-sdk/openai @ai-sdk/amazon-bedrock @aws-sdk/credential-providers zod \
   @tanstack/react-query @tanstack/react-query-persist-client @tanstack/query-async-storage-persister idb-keyval \
   @tanstack/react-form @tanstack/react-virtual drizzle-orm pg @serwist/next
-npm add -D drizzle-kit serwist
+npm add -D drizzle-kit serwist @types/pg
 npx @openuidev/cli@latest generate-api-key       # THESYS_API_KEY ✅
 ```
-Put the app code at the repo root next to `docs/` and `design/` (or in `app/`), and keep `AGENTS.md` up to date with that choice. `next.config` needs no Amplify changes, because `create` sets `deploy.build` to `npx @aws-amplifygen3/adapter-nextjs` ✅.
+Put the app code at the repo root next to `docs/` and `design/` (done in T-01: scaffolded in a temp folder, then moved to the root), and keep `AGENTS.md` up to date with that choice. `next.config` needs no Amplify changes, because `create` sets `deploy.build` to `npx @aws-amplifygen3/adapter-nextjs` ✅.
 
 ## 2. Configuration
 
