@@ -1,6 +1,5 @@
 import "server-only";
 import { Composio } from "@composio/core";
-import type { Source } from "@/lib/schemas";
 
 // Every Composio tool the app may call. The LLM never picks a slug: executors map
 // allow-listed CardActions onto these fixed names. Verify with scripts/verify-slugs.mjs.
@@ -36,7 +35,7 @@ export const composioConfigured = () => Boolean(process.env.COMPOSIO_API_KEY);
  * COMPOSIO_AUTH_CONFIG_<TOOLKIT> when set, else the project's Composio-managed one (created once).
  */
 const _authConfigs = new Map<string, string>();
-async function authConfigFor(toolkit: Source): Promise<string> {
+async function authConfigFor(toolkit: string): Promise<string> {
   const fromEnv = process.env[`COMPOSIO_AUTH_CONFIG_${toolkit.toUpperCase()}`];
   if (fromEnv) return fromEnv;
   const cached = _authConfigs.get(toolkit);
@@ -54,7 +53,7 @@ async function authConfigFor(toolkit: Source): Promise<string> {
  */
 export async function authorize(
   userId: string,
-  toolkit: Source,
+  toolkit: string,
   callbackUrl: string,
 ): Promise<{ id: string; redirectUrl: string | null; alreadyConnected: boolean }> {
   const active = async () => (await listAccounts(userId)).find((a) => a.toolkit === toolkit && a.status === "ACTIVE");

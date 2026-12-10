@@ -11,6 +11,8 @@ export class HttpError extends Error {
 export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } });
   const body = await res.json().catch(() => ({}));
+  // A full load on purpose: the session is gone, so drop the in-memory app state too.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   if (res.status === 401 && typeof window !== "undefined") window.location.href = "/login";
   if (!res.ok) throw new HttpError((body as { error?: string }).error ?? `Request failed (${res.status})`, res.status);
   return body as T;

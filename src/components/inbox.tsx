@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AskBar, Button, FeedRow, SourceChip, StatTile } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { api, syncAll, useFeed, useFeedEditor, HttpError } from "@/lib/query";
@@ -44,6 +46,7 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
   const { data, isLoading, error } = useFeed();
   const editor = useFeedEditor();
   const toast = useToast();
+  const router = useRouter();
   const [filter, setFilter] = useState<"all" | Source>("all");
   const [selId, setSelId] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -91,14 +94,14 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
     }
     const active = data.connections.filter((c) => c.status === "active").map((c) => c.toolkit);
     if (!active.length) {
-      toast({ text: "Connect an app first.", actionLabel: "Connect", onAction: () => (window.location.href = "/connections") });
+      toast({ text: "Connect an app first.", actionLabel: "Connect", onAction: () => router.push("/connections") });
       return;
     }
     const errors = await syncAll(active, setSyncing);
     await editor.refresh();
     // eslint-disable-next-line react-hooks/immutability -- Retry re-runs this same callback
     if (errors.length) toast({ kind: "error", text: `Sync had problems: ${errors[0]}`, actionLabel: "Retry", onAction: () => void runSync() });
-  }, [data, editor, toast]);
+  }, [data, editor, toast, router]);
 
   const autoSynced = useRef(false);
   useEffect(() => {
@@ -250,7 +253,7 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
           {noConnections && (
             <div className="ab-empty" style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-start" }}>
               Connect Gmail, GitHub or Calendar to fill your inbox.
-              <a className="ab-btn ab-btn-primary" href={onboardingHref ?? "/onboarding"}>Connect your apps</a>
+              <Link className="ab-btn ab-btn-primary" href={onboardingHref ?? "/onboarding"}>Connect your apps</Link>
             </div>
           )}
         </section>

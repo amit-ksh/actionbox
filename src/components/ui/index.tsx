@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode, AnchorHTMLAttributes, InputHTMLAttributes, Ref } from "react";
 
 export type Toolkit = "gmail" | "github" | "googlecalendar" | "slack" | string;
@@ -325,12 +326,12 @@ export function ActionCardShell({
 
 export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <a href={href} style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
+    <Link href={href} className="ab-logo-link" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icons/mark.svg" alt="" width={32} height={32} />
       <span className="ab-display" style={{ fontWeight: 600, fontSize: 20, letterSpacing: "-0.04em" }}>
         actionbox
       </span>
-    </a>
+    </Link>
   );
 }

@@ -1,12 +1,14 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
-import { and, eq, sql, desc, lte } from "drizzle-orm";
-import type { ConnectionInfo, FeedItem, FeedResponse, Source, Stats } from "@/lib/schemas";
+import { and, eq, sql, desc, lte, notInArray } from "drizzle-orm";
+import type { AppConnection, ConnectionInfo, FeedItem, FeedResponse, Source, Stats } from "@/lib/schemas";
+import { CORE, DEMO_CATALOGUE, isCore, prettySlug } from "@/lib/toolkits";
 import { bucketOf, MINUTES_SAVED } from "@/lib/feed";
 import { db } from "./db";
 import { actionItems, actionLog, connections, type ActionItemRow } from "./schema";
 import { demoItems, DEMO_STATS_BASE } from "./demo/seed";
+import { peekCatalogue } from "./catalogue";
 import type { AppUser } from "./auth";
 
 export function toFeedItem(r: ActionItemRow): FeedItem {
@@ -43,7 +45,21 @@ export async function writeDemoState(state: DemoState) {
   (await cookies()).set(DEMO_STATE, JSON.stringify(state), { path: "/", sameSite: "lax", httpOnly: true, maxAge: 60 * 60 * 24 * 7 });
 }
 
-function demoFeed(state: DemoState): FeedResponse {
+/* Demo: extra apps "connected" in this browser (simulated, cookie only). */
+export const DEMO_APPS = "ab_demo_apps";
+export async function readDemoApps(): Promise<string[]> {
+  try {
+    const v = JSON.parse((await cookies()).get(DEMO_APPS)?.value ?? "[]") as unknown;
+    return Array.isArray(v) ? v.filter((s): s is string => typeof s === "string" && DEMO_CATALOGUE.some((a) => a.slug === s && !isCore(s))) : [];
+  } catch {
+    return [];
+  }
+}
+export async function writeDemoApps(slugs: string[]) {
+  (await cookies()).set(DEMO_APPS, JSON.stringify([...new Set(slugs)].slice(0, 30)), { path: "/", sameSite: "lax", httpOnly: true, maxAge: 60 * 60 * 24 * 7 });
+}
+
+function demoFeed(state: DemoState, apps: string[] = []): FeedResponse {
   const now = Date.now();
   const all = demoItems().map((it) => {
     const st = state[it.id];
@@ -71,12 +87,13 @@ function demoFeed(state: DemoState): FeedResponse {
     demo: true,
     syncedAt: new Date(now - 2 * 60_000).toISOString(),
     connections: (["gmail", "github", "googlecalendar"] as Source[]).map((toolkit) => ({ toolkit, status: "active", lastSyncAt: new Date(now - 2 * 60_000).toISOString() })),
+    apps: apps.map((toolkit) => ({ toolkit, name: DEMO_CATALOGUE.find((a) => a.slug === toolkit)?.name ?? prettySlug(toolkit), status: "active" })),
   };
 }
 
 /* ---------- feed ---------- */
 export async function getFeed(user: AppUser): Promise<FeedResponse> {
-  if (user.demo) return demoFeed(await readDemoState());
+  if (user.demo) return demoFeed(await readDemoState(), await readDemoApps());
   const d = await db();
   // Wake snoozed items whose time has passed (always scoped to this user).
   await d
@@ -101,6 +118,7 @@ export async function getFeed(user: AppUser): Promise<FeedResponse> {
     .from(actionItems)
     .where(and(eq(actionItems.userId, user.id), eq(actionItems.status, "done")));
   const conns = await getConnections(user);
+  const apps = await getAppConnections(user);
   const stats: Stats = {
     open: open.length,
     now: open.filter((i) => bucketOf(i) === "NOW").length,
@@ -110,7 +128,7 @@ export async function getFeed(user: AppUser): Promise<FeedResponse> {
     minutesToday: burned.filter((i) => i.resolvedAt && Date.parse(i.resolvedAt) >= startOfDay.getTime()).reduce((a, i) => a + (MINUTES_SAVED[i.type] ?? 3), 0),
   };
   const syncedAt = conns.map((c) => c.lastSyncAt).filter(Boolean).sort().at(-1) ?? null;
-  return { items: open, snoozed, burned, stats, connections: conns, demo: false, syncedAt };
+  return { items: open, snoozed, burned, stats, connections: conns, apps, demo: false, syncedAt };
 }
 
 export async function getConnections(user: AppUser): Promise<ConnectionInfo[]> {
@@ -121,6 +139,19 @@ export async function getConnections(user: AppUser): Promise<ConnectionInfo[]> {
     const r = rows.find((x) => x.toolkit === toolkit);
     return { toolkit, status: (r?.status ?? "none") as ConnectionInfo["status"], lastSyncAt: r?.lastSyncAt?.toISOString() ?? null };
   });
+}
+
+/** Connected apps outside the core three (any Composio toolkit). Never synced. */
+export async function getAppConnections(user: AppUser): Promise<AppConnection[]> {
+  if (user.demo) return demoFeed({}, await readDemoApps()).apps;
+  const d = await db();
+  const rows = await d
+    .select({ toolkit: connections.toolkit, status: connections.status })
+    .from(connections)
+    .where(and(eq(connections.userId, user.id), notInArray(connections.toolkit, [...CORE])))
+    .orderBy(connections.createdAt);
+  const names = peekCatalogue();
+  return rows.map((r) => ({ toolkit: r.toolkit, name: names?.find((a) => a.slug === r.toolkit)?.name ?? prettySlug(r.toolkit), status: r.status as AppConnection["status"] }));
 }
 
 /** Loads one item, only if it belongs to this user. */

@@ -80,14 +80,14 @@ Load the fonts with `next/font/google` (Inter_Tight, Inter, JetBrains_Mono) and 
 9. **Final CTA:** "All burned down." on the left. On the right, a **burn log** card (live list of resolved items with logos) and 3 stat tiles. Then a footer with 3 link columns and a bottom bar.
 
 ### App `/inbox` (port `Dashboard.dc.html`)
-- **Sidebar (240px):** logo, nav (Inbox / Snoozed / Burned / Connections) with counts, a connected-apps list with real logos, an "+ add Slack" link with dashed upcoming logos, and a mini backlog pixel field.
+- **Sidebar (240px, sticky, full viewport height, never scrolls):** logo plus theme toggle, nav (Inbox / Snoozed / Burned / Activity / Connections) with counts, a connected-apps list with real logos, an "+ add Slack" link with dashed upcoming logos, and a mini backlog pixel field.
 - **Main:** title plus synced time, Ask bar, Refresh. Stat row: Now, Open (violet), Minutes saved, Burned this week (lime).
 - **Feed (≤460px):** filter chips with logos, then bucket groups (NOW · n / TODAY · n / THIS WEEK · n) of FeedRows.
 - **Detail:** the open ActionCard with `shadow-violet`. Its body depends on the type (review / reply / calendar / issue). After the action bar comes a keyboard hint line. When everything is burned, show the empty state "All burned down." (lime shadow).
 - **Mobile** (not yet designed): one column, the card opens in a 90% bottom sheet, swipe right = primary action and swipe left = snooze, Ask is a sticky top pill.
 
 ### Other screens (build from the same components)
-`/onboarding` (3 AppTiles plus sync progress), `/connections` (AppTile list with status and last sync), `/ask` (full-width OpenUI answer), `/settings`.
+`/onboarding` (3 AppTiles plus sync progress), `/connections` (AppTile list with status and last sync), `/ask` (full-width OpenUI answer), `/activity` (52-week heatmap of the action log plus the chosen day's entries). `/connections` also lists "All apps" (the Composio catalogue: extra apps connect but get no inbox actions yet). There is no settings page: the light/dark toggle is the square icon button next to the sidebar logo.
 
 ## 5. Motion
 | Name | Spec |

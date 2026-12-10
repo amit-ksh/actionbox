@@ -74,6 +74,7 @@
   --src-calendar: #6ea1ff;
   --src-slack: #d68be0;
   --shadow-block: 4px 4px 0 #ebe9e9;
+  --shadow-pressed: 1px 1px 0 #ebe9e9;
   color-scheme: dark;
 }
 

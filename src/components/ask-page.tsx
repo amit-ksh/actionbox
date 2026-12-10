@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { AskBar } from "@/components/ui";
 
 const OpenUIView = dynamic(() => import("@/components/openui-view").then((m) => m.OpenUIView), { ssr: false });
@@ -10,6 +11,7 @@ const SUGGESTED = ["What's urgent today?", "Which PRs block others?", "Plan my a
 export function AskPage({ initial }: { initial: string }) {
   const [q, setQ] = useState(initial);
   const [asked, setAsked] = useState(initial);
+  const router = useRouter();
   return (
     <>
       <h1 className="ab-heading">Ask</h1>
@@ -23,7 +25,7 @@ export function AskPage({ initial }: { initial: string }) {
       </div>
       {asked && (
         <OpenUIView key={asked} url="/api/ask" body={{ q: asked }} kind="ask"
-          onAction={(e) => { if (e.type === "OpenItem") window.location.href = `/inbox#${String(e.params.itemId)}`; }} />
+          onAction={(e) => { if (e.type === "OpenItem") router.push(`/inbox#${String(e.params.itemId)}`); }} />
       )}
     </>
   );

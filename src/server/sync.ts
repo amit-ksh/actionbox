@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
 import type { RawEvent, Source } from "@/lib/schemas";
+import { isCore } from "@/lib/toolkits";
 import { db } from "./db";
 import { actionItems, connections } from "./schema";
 import { ADAPTERS } from "./adapters";
@@ -17,6 +18,7 @@ export type SyncResult = { toolkit: Source; fetched: number; kept: number; dropp
  * fetch → skip unchanged content_hash → classify (batches of 15) → upsert → auto-close.
  */
 export async function syncToolkit(userId: string, toolkit: Source, deadlineMs = 45_000): Promise<SyncResult> {
+  if (!isCore(toolkit)) throw new Error(`${toolkit} has no inbox actions yet`);
   const t0 = Date.now();
   const d = await db();
   const [conn] = await d.select().from(connections).where(and(eq(connections.userId, userId), eq(connections.toolkit, toolkit))).limit(1);

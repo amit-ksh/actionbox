@@ -77,4 +77,6 @@ export type FeedItem = {
 
 export type Stats = { open: number; now: number; snoozed: number; burned: number; burnedWeek: number; minutesToday: number };
 export type ConnectionInfo = { toolkit: Source; status: "initiated" | "active" | "failed" | "expired" | "none"; lastSyncAt: string | null };
-export type FeedResponse = { items: FeedItem[]; snoozed: FeedItem[]; burned: FeedItem[]; stats: Stats; connections: ConnectionInfo[]; demo: boolean; syncedAt: string | null };
+/** A connected app outside the three core sources: connected at Composio, no sync or card actions yet. */
+export type AppConnection = { toolkit: string; name: string; status: ConnectionInfo["status"] };
+export type FeedResponse = { items: FeedItem[]; snoozed: FeedItem[]; burned: FeedItem[]; stats: Stats; connections: ConnectionInfo[]; apps: AppConnection[]; demo: boolean; syncedAt: string | null };

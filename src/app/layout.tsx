@@ -29,7 +29,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      data-theme="light"
       suppressHydrationWarning
       className={`${interTight.variable} ${inter.variable} ${jetbrains.variable}`}
     >

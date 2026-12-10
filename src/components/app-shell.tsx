@@ -1,7 +1,9 @@
 "use client";
 import type { ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { AppLogo, Logo, MiniField } from "@/components/ui";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useFeed } from "@/lib/query";
 import { SOURCE_NAME } from "@/lib/feed";
 
@@ -13,71 +15,83 @@ function syncLabel(iso: string | null, status: string) {
   return m < 2 ? "LIVE" : m < 60 ? `${m}M` : `${Math.round(m / 60)}H`;
 }
 
+/** Connected apps shown in the sidebar before "+N more". */
+const SIDE_APPS = 5;
+
 export function AppShell({ children, demo, userName }: { children: ReactNode; demo: boolean; userName?: string | null }) {
   const path = usePathname();
+  const view = useSearchParams().get("view");
   const { data } = useFeed();
   const stats = data?.stats;
-  const conns = data?.connections ?? [];
-  const connected = conns.filter((c) => c.status !== "none");
+  const core = (data?.connections ?? []).filter((c) => c.status !== "none");
+  const extra = (data?.apps ?? []).filter((a) => a.status !== "none");
+  const side = [
+    ...core.map((c) => ({ toolkit: c.toolkit, name: SOURCE_NAME[c.toolkit], meta: syncLabel(c.lastSyncAt, c.status) })),
+    ...extra.map((a) => ({ toolkit: a.toolkit, name: a.name, meta: a.status === "active" ? "ON" : syncLabel(null, a.status) })),
+  ];
   const burnedNow = data ? data.burned.length : 0;
   const nav = [
-    { href: "/inbox", label: "Inbox", count: stats?.open },
-    { href: "/inbox?view=snoozed", label: "Snoozed", count: stats?.snoozed },
-    { href: "/inbox?view=burned", label: "Burned", count: stats?.burned },
-    { href: "/connections", label: "Connections" },
-    { href: "/settings", label: "Settings" },
+    { href: "/inbox", label: "Inbox", count: stats?.open, active: path === "/inbox" && !view },
+    { href: "/inbox?view=snoozed", label: "Snoozed", count: stats?.snoozed, active: path === "/inbox" && view === "snoozed" },
+    { href: "/inbox?view=burned", label: "Burned", count: stats?.burned, active: path === "/inbox" && view === "burned" },
+    { href: "/activity", label: "Activity", active: path === "/activity" },
+    { href: "/connections", label: "Connections", active: path === "/connections" || path === "/onboarding" },
   ];
   return (
-    <div className="ab-app">
+    <div className={`ab-app${demo ? " is-demo" : ""}`}>
       {demo && (
         <div className="ab-banner" role="note">
-          Demo: actions are simulated <a href="/login?mode=signup">Use your own apps ↗</a>
+          Demo: actions are simulated <Link href="/login?mode=signup">Use your own apps ↗</Link>
         </div>
       )}
       <div className="ab-app-grid">
         <aside className="ab-sidebar">
-          <Logo href="/" />
+          <div className="ab-side-head">
+            <Logo href="/" />
+            <ThemeToggle />
+          </div>
           <nav className="ab-sidenav" aria-label="App">
-            {nav.map((n) => {
-              const active = n.href.includes("?") ? false : path === n.href;
-              return (
-                <a key={n.label} href={n.href} className={active ? "is-active" : undefined} aria-current={active ? "page" : undefined}>
-                  ● {n.label}
-                  {n.count != null && <span className="ab-count-n">{n.count}</span>}
-                </a>
-              );
-            })}
+            {nav.map((n) => (
+              <Link key={n.label} href={n.href} className={n.active ? "is-active" : undefined} aria-current={n.active ? "page" : undefined}>
+                ● {n.label}
+                {n.count != null && <span className="ab-count-n">{n.count}</span>}
+              </Link>
+            ))}
           </nav>
           <div className="ab-side-apps">
             <span className="ab-label ab-muted">Connected</span>
-            {connected.length === 0 && <span className="ab-muted" style={{ fontSize: 13 }}>No apps yet.</span>}
-            {connected.map((c) => (
-              <div key={c.toolkit} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}>
+            {side.length === 0 && <span className="ab-muted" style={{ fontSize: 13 }}>No apps yet.</span>}
+            {side.slice(0, SIDE_APPS).map((c) => (
+              <div key={c.toolkit} className="ab-side-app">
                 <AppLogo toolkit={c.toolkit} size={20} pad={3} />
-                {SOURCE_NAME[c.toolkit]}
-                <span style={{ flex: 1 }} />
-                <span className="ab-mono ab-muted" style={{ fontSize: 11 }}>{syncLabel(c.lastSyncAt, c.status)}</span>
+                <span className="ab-side-app-name">{c.name}</span>
+                <span className="ab-mono ab-muted" style={{ fontSize: 11 }}>{c.meta}</span>
               </div>
             ))}
-            <a href="/connections" className="ab-bracket" style={{ fontSize: 12, marginTop: 4, alignSelf: "flex-start" }}>
-              + Add Slack
-            </a>
-            <div style={{ display: "flex", gap: 6, marginTop: 2 }}>
+            {side.length > SIDE_APPS && (
+              <Link href="/connections" className="ab-mono ab-muted" style={{ fontSize: 12 }}>+{side.length - SIDE_APPS} more</Link>
+            )}
+            <Link href="/connections" className="ab-bracket" style={{ fontSize: 12, marginTop: 4, alignSelf: "flex-start" }}>
+              + Add an app
+            </Link>
+            <div className="ab-side-suggest">
               <AppLogo toolkit="slack" size={22} pad={3} dashed />
               <AppLogo toolkit="linear" size={22} pad={3} dashed />
               <AppLogo toolkit="notion" size={22} pad={3} dashed />
             </div>
           </div>
-          <div className="ab-side-field">
-            <MiniField blocks={Math.max(0, (stats?.open ?? 7) * 3 + 1 - burnedNow)} />
-            <span style={{ fontSize: 13, lineHeight: "18px" }}>Backlog field. Every item you burn removes a block.</span>
+          <div className="ab-side-foot">
+            <div className="ab-side-field">
+              <MiniField blocks={Math.max(0, (stats?.open ?? 7) * 3 + 1 - burnedNow)} />
+              <span style={{ fontSize: 13, lineHeight: "18px" }}>Backlog field. Every item you burn removes a block.</span>
+            </div>
+            {userName !== undefined && (
+              <form action="/logout" method="post" className="ab-muted ab-side-user">
+                <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{demo ? "Demo user" : userName}</span>
+                <button type="submit" className="ab-btn ab-btn-ghost ab-btn-sm">{demo ? "Exit demo" : "Sign out"}</button>
+              </form>
+            )}
           </div>
-          {userName !== undefined && (
-            <form action="/logout" method="post" className="ab-muted" style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{demo ? "Demo user" : userName}</span>
-              <button type="submit" className="ab-btn ab-btn-ghost ab-btn-sm">{demo ? "Exit demo" : "Sign out"}</button>
-            </form>
-          )}
         </aside>
         <main className="ab-main">{children}</main>
       </div>

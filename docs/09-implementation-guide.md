@@ -86,7 +86,7 @@ src/
   app/
     (marketing)/page.tsx            # landing (port design/canvas/project/Main.dc.html)
     (app)/inbox/page.tsx            # dashboard (port Dashboard.dc.html)
-    (app)/connections  (app)/onboarding  (app)/settings  (app)/ask
+    (app)/connections  (app)/onboarding  (app)/activity  (app)/ask
     login/page.tsx + actions.ts     # Amplify sign-in (email/password, Google)
     demo/route.ts                   # demo cookie → /inbox
     api/connect/route.ts            # POST {toolkit} → {redirectUrl}

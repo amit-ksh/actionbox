@@ -14,5 +14,6 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
     const conns = await getConnections(user).catch(() => []);
     if (conns.length && conns.every((c) => c.status === "none")) redirect("/onboarding");
   }
-  return <Inbox view={view} />;
+  // key: a fresh selection and filter per view, now that the sidebar switches views client-side.
+  return <Inbox key={view} view={view} />;
 }
