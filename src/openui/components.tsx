@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/rules-of-hooks -- OpenUI's defineComponent renders component as a React component (doc 08 pattern). */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { defineComponent, useStateField, useTriggerAction, useIsStreaming } from "@openuidev/react-lang";
 import * as D from "./defs";
 import { AppLogo, PriorityPill, TOOLKIT_NAME } from "@/components/ui";
@@ -273,12 +273,20 @@ export const ActionButton = defineComponent({
     const trigger = useTriggerAction();
     const streaming = useIsStreaming();
     const [asking, setAsking] = useState(false);
+    // Pending: spinner + disabled from the tap until the card burns (success) or re-mounts after a rollback (failure).
+    const [pending, setPending] = useState(false);
+    useEffect(() => {
+      if (!pending) return;
+      const t = setTimeout(() => setPending(false), 15_000); // safety net if the card stays on screen
+      return () => clearTimeout(t);
+    }, [pending]);
+    const fire = () => { setPending(true); trigger(props.label, undefined, props.action as never); };
     const v = props.variant === "secondary" || !props.variant ? "" : ` ab-btn-${props.variant}`;
     if (asking) {
       return (
         <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }} role="group" aria-label="Confirm">
           <span style={{ fontSize: 14 }}>{props.confirm}</span>
-          <button type="button" className={`ab-btn${v}`} autoFocus onClick={() => { setAsking(false); trigger(props.label, undefined, props.action as never); }}>
+          <button type="button" className={`ab-btn${v}`} autoFocus onClick={() => { setAsking(false); fire(); }}>
             Yes, {props.label.toLowerCase()}
           </button>
           <button type="button" className="ab-btn ab-btn-ghost ab-btn-sm" onClick={() => setAsking(false)}>Cancel</button>
@@ -286,8 +294,9 @@ export const ActionButton = defineComponent({
       );
     }
     return (
-      <button type="button" className={`ab-btn${v}`} disabled={streaming} data-primary={props.variant === "go" || props.variant === "primary" ? "1" : undefined}
-        onClick={() => (props.confirm ? setAsking(true) : trigger(props.label, undefined, props.action as never))}>
+      <button type="button" className={`ab-btn${v}`} disabled={streaming || pending} aria-busy={pending || undefined} data-primary={props.variant === "go" || props.variant === "primary" ? "1" : undefined}
+        onClick={() => (props.confirm ? setAsking(true) : fire())}>
+        {pending && <span className="ab-spin" aria-hidden="true" />}
         {props.label}
       </button>
     );

@@ -148,7 +148,8 @@ for (const theme of ["light", "dark"]) {
   ok(broken.length === 0 && net.length === 0, `${theme}: ${imgs.length} image sources load (${broken.length} broken, ${net.length} failed requests/CSP)`);
   for (const b of broken) console.log(`   broken ${b.kind} ${b.src}`);
   for (const n of [...new Set(net)]) console.log(`   ${n}`);
-  // Theme toggle in the landing top bar flips the theme and remembers it.
+  // Theme toggle in the landing top bar flips the theme and remembers it (phones: inside the hamburger menu).
+  if (mobile) await page.locator("header .ab-menubtn").click();
   const toggle = page.locator("header").getByRole("button", { name: /Switch to (dark|light) mode/ });
   ok((await toggle.count()) === 1, `${theme}: theme toggle in the landing top bar`);
   if (await toggle.count()) {
@@ -170,4 +171,64 @@ for (const theme of ["light", "dark"]) {
   await ctx.close();
 }
 console.log(`contrast failures: light=${totals.light} dark=${totals.dark}`);
+
+// ---------- Header and mobile layout (owner, 2026-12-10). ----------
+{
+  // 1440px: no clock text in the header; nav centred in the header; nav anchors scroll to their sections.
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(`${base}/`, { waitUntil: "networkidle", timeout: 120_000 });
+  const head = await page.evaluate(() => {
+    const h = document.querySelector(".ab-landing header").getBoundingClientRect();
+    const n = document.querySelector(".ab-landing header nav.l-nav").getBoundingClientRect();
+    return { text: document.querySelector(".ab-landing header").textContent, left: n.left - h.left, right: h.right - n.right };
+  });
+  ok(!/\d{1,2}:\d{2}\s*(AM|PM)|apps ·|actions/i.test(head.text), "header: no clock / counter text");
+  ok(Math.abs(head.left - head.right) < 8, `header: nav centred at 1440px (left gap ${head.left.toFixed(1)}, right gap ${head.right.toFixed(1)})`);
+  await page.locator('.ab-landing header nav.l-nav a[href="#pricing"]').click();
+  await page.waitForTimeout(1200);
+  const top = await page.evaluate(() => document.getElementById("pricing").getBoundingClientRect().top);
+  ok(Math.abs(top) < 40, `header: "Pricing" scrolls to #pricing (top ${Math.round(top)})`);
+  await ctx.close();
+}
+for (const theme of ["light", "dark"]) {
+  for (const w of [360, 390, 414, 768]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, hasTouch: true, isMobile: true });
+    await ctx.addInitScript((t) => { try { localStorage.setItem("ab-theme", t); } catch {} }, theme);
+    const page = await ctx.newPage();
+    await page.goto(`${base}/`, { waitUntil: "networkidle", timeout: 120_000 });
+    await page.waitForTimeout(500);
+    const o = await page.evaluate(() => ({ sw: document.scrollingElement.scrollWidth, vw: innerWidth }));
+    ok(o.sw <= o.vw, `${theme} ${w}px /: no horizontal scroll (scrollWidth ${o.sw} <= ${o.vw})`);
+    if (theme === "light" && w === 390) {
+      const btn = page.locator("header .ab-menubtn");
+      const panel = page.locator("#l-menu");
+      ok(await btn.isVisible() && !(await page.locator(".ab-landing header nav.l-nav").isVisible()), "menu: hamburger replaces the nav below 860px");
+      const b = await btn.boundingBox();
+      ok(b.width >= 44 && b.height >= 44 && (await btn.getAttribute("aria-controls")) === "l-menu" && (await btn.getAttribute("aria-label")) === "Open menu", `menu: button ${b.width}x${b.height}, aria-controls, "Open menu"`);
+      await btn.click();
+      ok((await btn.getAttribute("aria-expanded")) === "true" && (await btn.getAttribute("aria-label")) === "Close menu" && (await panel.isVisible()), "menu: click opens the panel (aria-expanded=true)");
+      ok(await page.evaluate(() => document.getElementById("l-menu").contains(document.activeElement)), "menu: focus moves into the panel");
+      ok(await page.evaluate(() => getComputedStyle(document.body).overflow === "hidden"), "menu: body scroll locked");
+      const targets = await panel.locator("a, button").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+      ok(targets.length >= 6 && targets.every((h) => h >= 44), `menu: ${targets.length} links/buttons, all >= 44px tall (${targets.join(",")})`);
+      ok((await panel.getByRole("button", { name: /Switch to/ }).count()) === 1 && (await panel.getByRole("link", { name: /OPEN THE APP/ }).count()) === 1, "menu: theme toggle and OPEN THE APP inside");
+      await page.keyboard.press("Escape");
+      ok((await btn.getAttribute("aria-expanded")) === "false" && !(await panel.isVisible()), "menu: Escape closes");
+      ok(await page.evaluate(() => document.activeElement?.classList.contains("ab-menubtn")), "menu: focus returns to the button");
+      await btn.click();
+      await page.mouse.click(200, 780); // the backdrop, below the panel
+      ok((await btn.getAttribute("aria-expanded")) === "false", "menu: tap outside closes");
+      await btn.click();
+      await panel.getByRole("link", { name: /Pricing/ }).click();
+      await page.waitForTimeout(2500);
+      const t = await page.evaluate(() => document.getElementById("pricing").getBoundingClientRect().top);
+      ok((await btn.getAttribute("aria-expanded")) === "false" && Math.abs(t) < 40, `menu: link tap closes and scrolls to #pricing (top ${Math.round(t)})`);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await btn.click();
+      await page.screenshot({ path: ".shots/landing-menu-mobile.png" });
+    }
+    await ctx.close();
+  }
+}
 await browser.close();

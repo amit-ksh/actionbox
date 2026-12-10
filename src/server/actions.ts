@@ -134,7 +134,9 @@ export async function runAction(user: AppUser, req: ActionRequest) {
     return { ok: true, status: "done" as const };
   } catch (err) {
     await logAction(user, { itemId: item.id, action: action.type, args: action.params, result: { error: (err as Error).message }, ok: false, idempotencyKey });
-    throw new ActionError(`${action.type} failed: ${(err as Error).message}`, 502);
+    console.error(`action ${action.type} failed:`, String((err as Error).message).slice(0, 300));
+    // The upstream message stays in action_log and the server log; the client gets a short human message.
+    throw new ActionError("That didn't go through in the app. Try again in a moment.", 502);
   }
 }
 

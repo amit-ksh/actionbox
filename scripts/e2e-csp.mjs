@@ -91,6 +91,7 @@ async function inlineScriptsCarry(page, nonce, label) {
 
   // Client-side navigation after a full load still works under the policy.
   await page.goto(`${base}/inbox`, { waitUntil: "networkidle" });
+  if (mobile) await page.locator(".ab-mhead .ab-menubtn").click(); // phones: sidebar links live in the drawer
   await page.locator('nav[aria-label="App"]').getByRole("link", { name: /Activity/ }).click();
   await page.waitForURL((u) => u.pathname === "/activity", { timeout: 60_000 });
   await page.locator("button.ab-heat-cell").first().waitFor({ timeout: 30_000 });

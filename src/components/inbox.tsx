@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AskBar, Button, FeedRow, SourceChip, StatTile } from "@/components/ui";
 import { useToast } from "@/components/toast";
-import { api, syncAll, useFeed, useFeedEditor, HttpError } from "@/lib/query";
+import { api, syncAll, useFeed, useFeedEditor, HttpError, type SyncProblem } from "@/lib/query";
+import { useOffline } from "@/lib/online";
+import { CardSkeleton, ErrorState, FeedRowsSkeleton } from "@/components/states";
 import { bucketOf, BUCKETS, dueLabel, snoozePresets, SOURCE_NAME, ago } from "@/lib/feed";
 import type { FeedItem, Source } from "@/lib/schemas";
 import { templateCard } from "@/openui/templates";
@@ -16,16 +18,6 @@ const OpenUIView = dynamic(() => import("@/components/openui-view").then((m) => 
   ssr: false,
   loading: () => <CardSkeleton />,
 });
-
-function CardSkeleton() {
-  return (
-    <div className="ab-card is-open" aria-busy="true" style={{ padding: 24, display: "flex", flexDirection: "column", gap: 12 }}>
-      <div className="ab-skeleton" style={{ height: 22, width: "40%" }} />
-      <div className="ab-skeleton" style={{ height: 30, width: "80%" }} />
-      <div className="ab-skeleton" style={{ height: 70 }} />
-    </div>
-  );
-}
 
 const SERVER_ACTIONS = new Set(["SendReply", "ArchiveEmail", "ApprovePR", "RequestChanges", "CommentPR", "CommentIssue", "CloseIssue", "RSVP", "MoveEvent", "SendNudge", "Snooze", "Dismiss", "MarkDone"]);
 const DONE_TEXT: Record<string, string> = {
@@ -43,7 +35,7 @@ function todayLine(syncedAt: string | null, syncing: Source | null, offline: boo
 }
 
 export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoozed" | "burned"; onboardingHref?: string }) {
-  const { data, isLoading, error } = useFeed();
+  const { data, isLoading, error, refetch, isRefetching } = useFeed();
   const editor = useFeedEditor();
   const toast = useToast();
   const router = useRouter();
@@ -55,17 +47,9 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
   const [ask, setAsk] = useState<string | null>(null);
   const [askInput, setAskInput] = useState("");
   const [help, setHelp] = useState(false);
-  const [offline, setOffline] = useState(false);
+  const offline = useOffline();
   const askRef = useRef<HTMLInputElement>(null);
   const demo = data?.demo ?? false;
-
-  useEffect(() => {
-    const on = () => setOffline(!navigator.onLine);
-    on();
-    window.addEventListener("online", on);
-    window.addEventListener("offline", on);
-    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", on); };
-  }, []);
 
   const list: FeedItem[] = useMemo(() => {
     if (!data) return [];
@@ -84,7 +68,7 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
   const sel = ordered.find((i) => i.id === selId) ?? ordered[0] ?? null;
 
   // Sync on open when stale (> 5 min), and on Refresh. One toolkit per request (< 60 s each).
-  const runSync = useCallback(async () => {
+  const runSync = useCallback(async (only?: Source[]) => {
     if (!data || data.demo) {
       setSyncing("gmail");
       await new Promise((r) => setTimeout(r, 500));
@@ -92,7 +76,7 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
       editor.refresh();
       return;
     }
-    const active = data.connections.filter((c) => c.status === "active").map((c) => c.toolkit);
+    const active = data.connections.filter((c) => c.status === "active" && (!only || only.includes(c.toolkit))).map((c) => c.toolkit);
     if (!active.length) {
       toast({ text: "Connect an app first.", actionLabel: "Connect", onAction: () => router.push("/connections") });
       return;
@@ -100,7 +84,7 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
     const errors = await syncAll(active, setSyncing);
     await editor.refresh();
     // eslint-disable-next-line react-hooks/immutability -- Retry re-runs this same callback
-    if (errors.length) toast({ kind: "error", text: `Sync had problems: ${errors[0]}`, actionLabel: "Retry", onAction: () => void runSync() });
+    if (errors.length) toast({ kind: "error", text: syncProblemText(errors), actionLabel: "Retry", onAction: () => void runSync(errors.map((e) => e.toolkit)), ms: 8000 });
   }, [data, editor, toast, router]);
 
   const autoSynced = useRef(false);
@@ -139,7 +123,10 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
       toast({
         text: `${DONE_TEXT[ev.type] ?? "Done"}${demo && to === "done" && ev.type !== "MarkDone" ? " (simulated)" : ""}: ${item.title}`,
         actionLabel: undoable ? "Undo" : undefined,
-        onAction: undoable ? async () => { await api("/api/items", { method: "PATCH", body: JSON.stringify({ id: item.id, status: "open" }) }); editor.refresh(); } : undefined,
+        onAction: undoable ? async () => {
+          try { await api("/api/items", { method: "PATCH", body: JSON.stringify({ id: item.id, status: "open" }) }); editor.refresh(); }
+          catch (err) { toast({ kind: "error", text: err instanceof HttpError ? `Undo failed: ${err.message}` : "Undo failed. Try again." }); }
+        } : undefined,
       });
       if (to === "done") maybeInstallPrompt();
       editor.refresh();
@@ -199,6 +186,7 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
   const total = data ? (view === "open" ? data.items : view === "snoozed" ? data.snoozed : data.burned).length : 0;
   const noConnections = data && !data.demo && data.connections.every((c) => c.status === "none");
   const allDone = data && view === "open" && data.items.length === 0;
+  const attention = (data?.connections ?? []).filter((c) => c.status === "failed" || c.status === "expired");
 
   return (
     <>
@@ -213,7 +201,7 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
         <Button onClick={() => void runSync()} disabled={!!syncing || offline} aria-busy={!!syncing}>
           {syncing ? "Syncing…" : "Refresh"}
         </Button>
-        {offline && <span className="ab-pill ab-pill-low">Offline</span>}
+        {offline && <span className="ab-pill ab-pill-low" role="status">Offline</span>}
       </div>
 
       <div className="ab-stats">
@@ -223,17 +211,25 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
         <StatTile label="Burned this week" value={data?.stats.burnedWeek ?? "–"} tone="lime" />
       </div>
 
-      {error && !data && <div className="ab-callout ab-callout-warn" role="alert">Couldn&apos;t load your inbox. <button className="ab-bracket" onClick={() => editor.refresh()}>Retry</button></div>}
+      {error && !data && (
+        <ErrorState message={error instanceof HttpError && error.status === 0 ? error.message : "Couldn't load your inbox."} onRetry={() => void refetch()} retryLabel={isRefetching ? "Retrying…" : "Retry"} />
+      )}
+      {attention.length > 0 && (
+        <div className="ab-callout ab-errstate" role="status">
+          <span><strong>Needs attention:</strong> {attention.map((c) => SOURCE_NAME[c.toolkit]).join(", ")} stopped syncing. Reconnect to keep your inbox fresh.</span>
+          <Link className="ab-btn ab-btn-sm" href="/connections">Reconnect</Link>
+        </div>
+      )}
 
       <div className="ab-split">
-        <section className="ab-feed" aria-label="Action items">
+        <section className="ab-feed" aria-label="Action items" aria-busy={isLoading && !data}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }} role="group" aria-label="Filter by app">
             <SourceChip label="All" count={total} on={filter === "all"} onClick={() => setFilter("all")} />
             {(["gmail", "github", "googlecalendar"] as Source[]).map((s) => (
               <SourceChip key={s} toolkit={s} label={SOURCE_NAME[s]} count={counts(s)} on={filter === s} onClick={() => setFilter(s)} />
             ))}
           </div>
-          {isLoading && !data && [0, 1, 2, 3].map((i) => <div key={i} className="ab-skeleton" style={{ height: 66, borderRadius: 10 }} />)}
+          {isLoading && !data && <FeedRowsSkeleton n={4} />}
           {groups.map((g) => (
             <div key={g.label} className="ab-group">
               <span className="ab-label">{g.label}</span>
@@ -268,7 +264,11 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
             </div>
           ) : sel && view === "open" ? (
             <div className={`ab-in${burning[sel.id] ? " ab-burning" : ""}`} key={sel.id}>
-              <OpenUIView url={`/api/cards/${sel.id}`} cacheKey={`${sel.id}:${sel.version}`} fallback={templateCard(sel)} onAction={onAction} />
+              {/* Offline (FR-9): the fieldset disables every action button in the card natively. */}
+              <fieldset className="ab-fieldset" disabled={offline} aria-describedby={offline ? "offline-note" : undefined}>
+                <OpenUIView url={`/api/cards/${sel.id}`} cacheKey={`${sel.id}:${sel.version}`} fallback={templateCard(sel)} onAction={onAction} />
+              </fieldset>
+              {offline && <p id="offline-note" className="ab-note" role="status">Offline: actions are paused until you&apos;re back online.</p>}
               <p className="ab-hint">E burn · S snooze · J/K next · / ask · ? keys. Generated with OpenUI, executed through Composio.</p>
             </div>
           ) : sel ? (
@@ -277,7 +277,10 @@ export function Inbox({ view = "open", onboardingHref }: { view?: "open" | "snoo
               <h2 className="ab-card-title">{sel.title}</h2>
               <p className="ab-card-why">{sel.why ?? sel.summary}</p>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                {view === "snoozed" && <Button variant="primary" onClick={async () => { await api("/api/items", { method: "PATCH", body: JSON.stringify({ id: sel.id, status: "open" }) }); editor.refresh(); }}>Wake now</Button>}
+                {view === "snoozed" && <Button variant="primary" disabled={offline} onClick={async () => {
+                  try { await api("/api/items", { method: "PATCH", body: JSON.stringify({ id: sel.id, status: "open" }) }); editor.refresh(); }
+                  catch (e) { toast({ kind: "error", text: e instanceof HttpError ? e.message : "Couldn't wake it. Try again." }); }
+                }}>Wake now</Button>}
                 <a href={sel.url} target="_blank" rel="noreferrer" style={{ fontSize: 14, alignSelf: "center" }}>Open in {SOURCE_NAME[sel.source]} ↗</a>
               </div>
             </article>
@@ -337,6 +340,13 @@ function SwipeRow({ children, onLeft, onRight, enabled }: { children: React.Reac
       <div style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: dx ? "none" : "transform 200ms" }}>{children}</div>
     </div>
   );
+}
+
+/** "Couldn't sync Gmail." or "Couldn't sync Gmail and GitHub." Names the apps; the details stay in the server log. */
+function syncProblemText(errors: SyncProblem[]) {
+  const names = [...new Set(errors.map((e) => SOURCE_NAME[e.toolkit] ?? e.toolkit))];
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+  return `Couldn't sync ${list}.`;
 }
 
 let prompted = false;

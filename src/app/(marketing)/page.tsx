@@ -2,6 +2,7 @@ import "./landing.css";
 import { LANDING_MARKUP } from "./landing-markup";
 import { BurnToggle } from "./burn-toggle";
 import { ThemeSlot } from "./theme-slot";
+import { LandingMenu } from "./landing-menu";
 
 export const metadata = {
   title: "Actionbox: burn the backlog, not the chat",
@@ -16,6 +17,7 @@ export default function Landing() {
       <div className="ab-landing" dangerouslySetInnerHTML={{ __html: LANDING_MARKUP }} />
       <BurnToggle />
       <ThemeSlot />
+      <LandingMenu />
     </>
   );
 }

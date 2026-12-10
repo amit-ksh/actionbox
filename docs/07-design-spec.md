@@ -63,7 +63,7 @@ Load the fonts with `next/font/google` (Inter_Tight, Inter, JetBrains_Mono) and 
 ## 4. Pages
 
 ### Landing `/` (port `Main.dc.html`)
-1. **Top bar:** logo, mono clock and counts, bullet nav, red `OPEN THE APP ↗`.
+1. **Top bar:** a 3-column grid: logo left, bullet nav centred, theme toggle and red `OPEN THE APP ↗` right (the mono clock and counts were dropped, owner 2026-12-10). Below 860px the nav, toggle and link move into a hamburger menu panel.
 2. **Hero (animated):** a "BUILT WITH OPENUI + COMPOSIO" pill, then the headline "Burn the **backlog**, not the ~~chat~~." "backlog" sits in a lime box with a block shadow and "chat" is struck through in red, with the words revealing in sequence. After it come the lead, a violet CTA plus `[ TRY THE DEMO ]`, and an app-logo stack. The **scene** on the right:
    - A pixel handheld **device** (white with a violet side) whose lime screen draws a stepped "BACKLOG 12 → 0" chart.
    - A **cable** with flowing lime dashes, and app-logo tiles **riding along it** (CSS `offset-path`) into the cube.
@@ -84,7 +84,7 @@ Load the fonts with `next/font/google` (Inter_Tight, Inter, JetBrains_Mono) and 
 - **Main:** title plus synced time, Ask bar, Refresh. Stat row: Now, Open (violet), Minutes saved, Burned this week (lime).
 - **Feed (≤460px):** filter chips with logos, then bucket groups (NOW · n / TODAY · n / THIS WEEK · n) of FeedRows.
 - **Detail:** the open ActionCard with `shadow-violet`. Its body depends on the type (review / reply / calendar / issue). After the action bar comes a keyboard hint line. When everything is burned, show the empty state "All burned down." (lime shadow).
-- **Mobile** (not yet designed): one column, the card opens in a 90% bottom sheet, swipe right = primary action and swipe left = snooze, Ask is a sticky top pill.
+- **Mobile** (not yet designed): one column, the card opens in a 90% bottom sheet, swipe right = primary action and swipe left = snooze, Ask is a sticky top pill. Below 860px a sticky mobile header (hamburger, logo, theme toggle) opens the sidebar as a drawer.
 
 ### Other screens (build from the same components)
 `/onboarding` (3 AppTiles plus sync progress), `/connections` (AppTile list with status and last sync), `/ask` (full-width OpenUI answer), `/activity` (52-week heatmap of the action log plus the chosen day's entries). `/connections` also lists "All apps" (the Composio catalogue: extra apps connect but get no inbox actions yet). There is no settings page: the light/dark toggle is the square icon button next to the sidebar logo.

@@ -133,8 +133,24 @@ fix('<span style="color: #c8161d">−90</span>', '<span style="background: #c816
 markup = markup.replace(/<div style="([^"]*opacity: var\(--burn-op\))">/g, '<div data-burn-ghost aria-hidden="true" style="$1">');
 if (!markup.includes("data-burn-ghost")) throw new Error("burn demo rows not found");
 
+// Responsive hooks (owner, 2026-12-10), styled in landing.css:
+// - the skyline bleeds into the section padding (-48px); on phones the padding is 20px, so it gets a class to match,
+//   and its caption drops below the blocks instead of sitting on them.
+// - the "Six screens" heading had no line height (inherited 22px), so wrapped lines overlapped.
+// - the extracted chips in "How it works" must not wrap ("REVIEW #412"): .drop is nowrap in landing.css.
+fix('<div style="position: relative; margin: 8px -48px 0">', '<div class="l-skyline" style="position: relative; margin: 8px -48px 0">');
+fix('<p style="position: absolute; right: 48px; bottom: 24px;', '<p class="l-skyline-cap" style="position: absolute; right: 48px; bottom: 24px;');
+fix('font-weight: 600; font-size: 36px; letter-spacing: -0.035em">Six screens', 'font-weight: 600; font-size: 36px; line-height: 1.05; letter-spacing: -0.035em">Six screens');
+
+// Top bar (owner, 2026-12-10): no mono clock/counter; a 3-column grid (logo | centred nav | toggle + OPEN THE APP),
+// layout in landing.css (.l-header). Below 860px the nav and the right-hand pair move into the hamburger menu
+// (LandingMenu portals its button and panel into [data-menu-slot]).
+fix('<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; padding: 28px 48px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">', '<header class="l-header">');
+markup = markup.replace(/\s*<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">[^<]*AM · \d+ apps · \d+ actions<\/span>/, "");
+if (/AM · \d+ apps/.test(markup)) throw new Error("header clock text still present");
+fix('<nav style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 14px; flex: 1 1 auto; justify-content: center">', '<nav class="l-nav" aria-label="Sections">');
 // Theme toggle slot in the top bar, before OPEN THE APP (ThemeSlot portals the React toggle into it).
-fix('<a href="Dashboard.dc.html" class="brk" style="font-family: \'JetBrains Mono\', monospace; font-size: 13px;', '<span data-theme-slot style="display: inline-flex; width: 36px; height: 36px; flex: none"></span><a href="Dashboard.dc.html" class="brk" style="font-family: \'JetBrains Mono\', monospace; font-size: 13px;');
+fix('<a href="Dashboard.dc.html" class="brk" style="font-family: \'JetBrains Mono\', monospace; font-size: 13px; font-weight: 500; letter-spacing: .06em; color: #c8161d">OPEN THE APP ↗</a>', '<div class="l-head-end"><span data-theme-slot class="l-theme-slot"></span><a href="Dashboard.dc.html" class="brk l-open" style="font-family: \'JetBrains Mono\', monospace; font-size: 13px; font-weight: 500; letter-spacing: .06em; color: #c8161d">OPEN THE APP ↗</a><span data-menu-slot class="l-menu-slot"></span></div>');
 
 // App logos always sit on white (design: AppLogo tile), also in the dark theme.
 markup = markup.replace(/<img ([^>]*?)style="([^"]*?)background: #ffffff/g, '<img $1style="$2background: LOGO_BG');

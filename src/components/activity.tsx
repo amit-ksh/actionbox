@@ -1,7 +1,9 @@
 "use client";
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { AppLogo } from "@/components/ui";
+import { ErrorState } from "@/components/states";
 import { api } from "@/lib/query";
 import { buildHeatmap, cellLabel, dayKey, defaultDay, longDay, type ActivityResponse } from "@/lib/activity";
 import { clock } from "@/lib/feed";
@@ -9,7 +11,7 @@ import { clock } from "@/lib/feed";
 const DAYS = ["Mon", "", "Wed", "", "Fri", "", ""];
 
 export function Activity() {
-  const { data, isLoading, error } = useQuery({ queryKey: ["activity"], queryFn: () => api<ActivityResponse>("/api/activity") });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: ["activity"], queryFn: () => api<ActivityResponse>("/api/activity") });
   const [now] = useState(() => new Date());
   const map = useMemo(() => buildHeatmap((data?.entries ?? []).map((e) => e.at), now), [data, now]);
   const [picked, setPicked] = useState<string | null>(null);
@@ -53,13 +55,13 @@ export function Activity() {
         </div>
       </div>
 
-      <section className="ab-card ab-heat-card" aria-labelledby="heat-title">
+      <section className="ab-card ab-heat-card" aria-labelledby="heat-title" aria-busy={isLoading}>
         <div className="ab-heat-head">
           <h2 id="heat-title" className="ab-label">Activity · 52 weeks</h2>
-          <span className="ab-mono ab-muted" style={{ fontSize: 12 }}>{data ? `${map.total} total` : "Loading…"}</span>
+          <span className="ab-mono ab-muted" style={{ fontSize: 12 }}>{data ? `${map.total} total` : error ? "" : "Loading…"}</span>
         </div>
-        {error ? (
-          <div className="ab-callout ab-callout-warn">Couldn&apos;t load your activity. {(error as Error).message}</div>
+        {error && !data ? (
+          <ErrorState message="Couldn't load your activity." onRetry={() => void refetch()} />
         ) : (
           <div className="ab-heat-scroll" ref={(el) => { if (el && data) el.scrollLeft = el.scrollWidth; }}>
             <div className="ab-heat" style={{ ["--weeks" as string]: map.weeks.length }}>
@@ -102,8 +104,12 @@ export function Activity() {
       </section>
 
       <section className="ab-group" aria-live="polite">
-        <span className="ab-label">{selCell ? `${longDay(selCell.date)} · ${dayEntries.length} action${dayEntries.length === 1 ? "" : "s"}` : "Pick a day"}</span>
-        {data && dayEntries.length === 0 && <div className="ab-empty">Nothing on this day. Burn something in the inbox and it shows up here.</div>}
+        <span className="ab-label">{selCell ? `${longDay(selCell.date)} · ${dayEntries.length} action${dayEntries.length === 1 ? "" : "s"}` : data ? "Pick a day" : ""}</span>
+        {isLoading && !data && [0, 1, 2].map((i) => <div key={i} className="ab-skeleton" style={{ height: 52, borderRadius: 10 }} aria-hidden="true" />)}
+        {data && map.total === 0 && (
+          <div className="ab-empty">No actions yet. Burn something in the inbox and it shows up here. <Link href="/inbox">Go to inbox</Link></div>
+        )}
+        {data && map.total > 0 && dayEntries.length === 0 && <div className="ab-empty">Nothing on this day. Burn something in the inbox and it shows up here.</div>}
         {dayEntries.length > 0 && (
           <ul className="ab-log">
             {dayEntries.map((e) => (

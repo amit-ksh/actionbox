@@ -18,7 +18,7 @@ function authorized(req: Request) {
 
 /** POST with x-cron-secret: syncs the stalest active core connections (other apps are never synced) for ~45 s. Also keeps the backend warm. */
 export async function POST(req: Request) {
-  if (!authorized(req)) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!authorized(req)) return Response.json({ error: "Unauthorized", code: "unauthorized" }, { status: 401 });
   const t0 = Date.now();
   const d = await db();
   const stale = await d

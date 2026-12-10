@@ -3,18 +3,33 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FeedItem, FeedResponse, Source } from "./schemas";
 
 export class HttpError extends Error {
-  constructor(message: string, public status: number) {
+  constructor(message: string, public status: number, public code?: string) {
     super(message);
   }
 }
 
+let redirecting = false;
+/**
+ * The session is gone: go to /login once. A full load on purpose, so the in-memory app state is dropped too.
+ * Never loops: skipped when already on /login or when a redirect is already under way.
+ */
+export function onUnauthorized() {
+  if (typeof window === "undefined" || redirecting || window.location.pathname.startsWith("/login")) return;
+  redirecting = true;
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full load on purpose (drop app state)
+  window.location.assign("/login");
+}
+
 export async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, { ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } });
-  const body = await res.json().catch(() => ({}));
-  // A full load on purpose: the session is gone, so drop the in-memory app state too.
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  if (res.status === 401 && typeof window !== "undefined") window.location.href = "/login";
-  if (!res.ok) throw new HttpError((body as { error?: string }).error ?? `Request failed (${res.status})`, res.status);
+  let res: Response;
+  try {
+    res = await fetch(url, { ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } });
+  } catch {
+    throw new HttpError(typeof navigator !== "undefined" && !navigator.onLine ? "You're offline." : "Couldn't reach Actionbox. Check your connection.", 0, "network");
+  }
+  const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+  if (res.status === 401) onUnauthorized();
+  if (!res.ok) throw new HttpError(body.error ?? `Request failed (${res.status})`, res.status, body.code);
   return body as T;
 }
 
@@ -55,15 +70,18 @@ export function useFeedEditor() {
   };
 }
 
+export type SyncProblem = { toolkit: Source; message: string };
+
+/** Syncs one toolkit per request (each under the 60 s limit). Returns the toolkits that failed, with a short reason. */
 export async function syncAll(sources: Source[], onStep: (s: Source | null) => void) {
-  const errors: string[] = [];
+  const errors: SyncProblem[] = [];
   for (const s of sources) {
     onStep(s);
     try {
       const r = await api<{ results: { toolkit: string; error?: string }[] }>("/api/sync", { method: "POST", body: JSON.stringify({ toolkit: s }) });
-      for (const x of r.results) if (x.error) errors.push(`${x.toolkit}: ${x.error}`);
+      for (const x of r.results) if (x.error) errors.push({ toolkit: s, message: x.error });
     } catch (e) {
-      errors.push(`${s}: ${(e as Error).message}`);
+      errors.push({ toolkit: s, message: (e as Error).message });
     }
   }
   onStep(null);

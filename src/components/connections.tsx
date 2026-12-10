@@ -4,7 +4,8 @@ import Link from "next/link";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppLogo, AppTile, Button } from "@/components/ui";
 import { useToast } from "@/components/toast";
-import { api, FEED_KEY, syncAll } from "@/lib/query";
+import { api, FEED_KEY, HttpError, syncAll } from "@/lib/query";
+import { ErrorState, TilesSkeleton } from "@/components/states";
 import { SOURCE_NAME } from "@/lib/feed";
 import { isCore, type CatalogueApp, type CataloguePage } from "@/lib/toolkits";
 import type { AppConnection, ConnectionInfo, Source } from "@/lib/schemas";
@@ -23,7 +24,7 @@ type ConnectionsResponse = { connections: ConnectionInfo[]; apps?: AppConnection
 export function Connections({ from, connectedParam }: { from: "connections" | "onboarding"; connectedParam?: string }) {
   const qc = useQueryClient();
   const toast = useToast();
-  const { data, refetch } = useQuery({ queryKey: ["connections"], queryFn: () => api<ConnectionsResponse>("/api/connections") });
+  const { data, refetch, error: connError, isLoading: connLoading } = useQuery({ queryKey: ["connections"], queryFn: () => api<ConnectionsResponse>("/api/connections") });
   const [busy, setBusy] = useState<string | null>(null);
   const [syncing, setSyncing] = useState<Source | null>(null);
   const demo = data?.demo ?? false;
@@ -35,7 +36,11 @@ export function Connections({ from, connectedParam }: { from: "connections" | "o
     const c = data.connections.find((x) => x.toolkit === connectedParam);
     const extra = data.apps?.find((x) => x.toolkit === connectedParam);
     if (c?.status === "active" && !c.lastSyncAt) {
-      void syncAll([c.toolkit], setSyncing).then(() => { refetch(); qc.invalidateQueries({ queryKey: FEED_KEY }); });
+      void syncAll([c.toolkit], setSyncing).then((errs) => {
+        refetch();
+        qc.invalidateQueries({ queryKey: FEED_KEY });
+        if (errs.length) toast({ kind: "error", text: `Couldn't sync ${SOURCE_NAME[c.toolkit]} yet.`, actionLabel: "Retry", onAction: () => void syncAll([c.toolkit], setSyncing).then(() => { refetch(); qc.invalidateQueries({ queryKey: FEED_KEY }); }), ms: 8000 });
+      });
     } else if (extra?.status === "active" && announced.current !== extra.toolkit) {
       announced.current = extra.toolkit;
       toast({ text: `${extra.name} connected. No inbox actions for it yet.` });
@@ -69,7 +74,7 @@ export function Connections({ from, connectedParam }: { from: "connections" | "o
         qc.invalidateQueries({ queryKey: FEED_KEY });
       } else if (alreadyConnected) toast({ text: `${name} is already connected.` });
     } catch (e) {
-      toast({ kind: "error", text: (e as Error).message });
+      toast({ kind: "error", text: `Couldn't connect ${name}. ${(e as Error).message}`, actionLabel: "Retry", onAction: () => void connect(toolkit, name), ms: 8000 });
       setBusy(null);
     }
   }
@@ -81,7 +86,7 @@ export function Connections({ from, connectedParam }: { from: "connections" | "o
       await refetch();
       qc.invalidateQueries({ queryKey: FEED_KEY });
     } catch (e) {
-      toast({ kind: "error", text: (e as Error).message });
+      toast({ kind: "error", text: `Couldn't disconnect ${name}. ${(e as Error).message}` });
     }
     setBusy(null);
   }
@@ -91,16 +96,20 @@ export function Connections({ from, connectedParam }: { from: "connections" | "o
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 20 }}>
+      {connError && !data && (
+        <ErrorState message={connError instanceof HttpError && connError.status === 0 ? connError.message : "Couldn't load your connections."} onRetry={() => void refetch()} />
+      )}
+      {connLoading && !data ? <TilesSkeleton n={3} /> : (
+      <div className="ab-coretiles" aria-busy={!!syncing}>
         {conns.map((c) => (
           <AppTile key={c.toolkit} toolkit={c.toolkit} name={SOURCE_NAME[c.toolkit]} status={c.status === "active" ? "connected" : c.status === "initiated" ? "connecting" : c.status === "none" ? "off" : "attention"}
             meta={`${STATUS_TEXT[c.status]}${c.lastSyncAt ? ` · synced ${new Date(c.lastSyncAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : ""}${syncing === c.toolkit ? " · syncing…" : ""}`}>
             <span style={{ fontSize: 14 }}>{BLURB[c.toolkit]}</span>
             <div style={{ display: "flex", gap: 8 }}>
               {c.status === "active" ? (
-                <Button size="sm" onClick={() => void disconnect(c.toolkit, SOURCE_NAME[c.toolkit])} disabled={busy === c.toolkit || demo}>Disconnect</Button>
+                <Button size="sm" onClick={() => void disconnect(c.toolkit, SOURCE_NAME[c.toolkit])} disabled={busy === c.toolkit || demo} aria-busy={busy === c.toolkit || undefined}>{busy === c.toolkit ? "Disconnecting…" : "Disconnect"}</Button>
               ) : (
-                <Button variant={c.status === "none" ? "default" : "danger"} onClick={() => void connect(c.toolkit, SOURCE_NAME[c.toolkit])} disabled={busy === c.toolkit}>
+                <Button variant={c.status === "none" ? "default" : "danger"} onClick={() => void connect(c.toolkit, SOURCE_NAME[c.toolkit])} disabled={busy === c.toolkit} aria-busy={busy === c.toolkit || undefined}>
                   {busy === c.toolkit ? "Opening…" : c.status === "none" ? "Connect" : c.status === "initiated" ? "Finish connecting" : "Reconnect"}
                 </Button>
               )}
@@ -108,6 +117,7 @@ export function Connections({ from, connectedParam }: { from: "connections" | "o
           </AppTile>
         ))}
       </div>
+      )}
       {from === "onboarding" && (
         <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           <Link className={`ab-btn ${anyActive ? "ab-btn-go" : ""}`} href="/inbox" aria-disabled={!anyActive}>{anyActive ? "Open my inbox" : "Connect one app to continue"}</Link>
@@ -137,7 +147,7 @@ function AllApps({ apps, busy, onConnect, onDisconnect }: {
     const t = setTimeout(() => { setQ(input); setPage(1); }, 250);
     return () => clearTimeout(t);
   }, [input]);
-  const { data, isFetching, error } = useQuery({
+  const { data, isFetching, isLoading, error, refetch } = useQuery({
     queryKey: ["toolkits", q, page],
     queryFn: () => api<CataloguePage>(`/api/toolkits?q=${encodeURIComponent(q)}&page=${page}`),
     placeholderData: keepPreviousData,
@@ -159,8 +169,9 @@ function AllApps({ apps, busy, onConnect, onDisconnect }: {
           <input className="ab-input" type="search" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Notion, Slack, CRM…" />
         </label>
       </div>
-      {error && <div className="ab-callout ab-callout-warn">Couldn&apos;t load the app catalogue. {(error as Error).message}</div>}
-      {data && data.items.length === 0 && <div className="ab-empty">No apps match “{q}”.</div>}
+      {error && <ErrorState message="Couldn't load the app catalogue." onRetry={() => void refetch()} />}
+      {data && data.items.length === 0 && <div className="ab-empty" role="status">No apps match “{q}”. Try another name or a category like CRM.</div>}
+      {isLoading && !data && !error && <TilesSkeleton n={6} min={220} h={140} />}
       <ul className="ab-catalogue" aria-busy={isFetching}>
         {(data?.items ?? []).map((a) => (
           <CatalogueTile key={a.slug} app={a} status={status.get(a.slug) ?? "none"} busy={busy === a.slug}
