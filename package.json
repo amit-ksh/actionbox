@@ -12,6 +12,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "node scripts/e2e-demo.mjs",
+    "test:csp": "node scripts/e2e-csp.mjs",
     "port:landing": "node scripts/port-landing.mjs",
     "icons": "node scripts/make-icons.mjs"
   },
