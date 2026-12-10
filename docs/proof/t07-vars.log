@@ -1,0 +1,33 @@
+﻿# T-07 variables (names only; secrets masked by the CLI) 2026-12-10 16:41:22 +05:30
+
+> aws amplifygen3 var list --env preview --all
+AI_MODEL_ID=us.amazon.nova-micro-v1:0
+BEDROCK_MODEL_ID=us.amazon.nova-micro-v1:0  # integration: actionbox_ai
+BEDROCK_REGION=us-east-1  # integration: actionbox_ai
+COMPOSIO_API_KEY=******
+CRON_SECRET=******
+OPENUI_MODEL=google/gemini-3.6-flash-free
+THESYS_API_KEY=******
+
+> aws amplifygen3 var list --env production --all
+AI_MODEL_ID=us.amazon.nova-micro-v1:0
+BEDROCK_MODEL_ID=us.amazon.nova-micro-v1:0  # integration: actionbox_ai
+BEDROCK_REGION=us-east-1  # integration: actionbox_ai
+COMPOSIO_API_KEY=******
+CRON_SECRET=******
+OPENUI_MODEL=google/gemini-3.6-flash-free
+THESYS_API_KEY=******
+
+> aws amplifygen3 db lint --env preview
+aws : Warning: plpgsql_check extension not installed; skipping plpgsql function checks (catalog and security checks 
+still run)
+At line:4 char:61
++ ... v preview"; $o += (aws amplifygen3 db lint --env preview 2>&1 | Out-S ...
++                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: plpgsq...ecks still run):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+schema  object      line  level    lint          message                                                                                                                                                                                                                                                                                           
+------  ----------  ----  -------  ------------  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+public  card_cache        warning  no_api_grant  neither anon nor authenticated has a privilege on it, so every Data API request on it fails with permission denied (42501); GRANT SELECT, INSERT, UPDATE, DELETE ON public.card_cache TO authenticated (with row level security policies), or ignore this if the Data API is not meant to reach it
+(1 row)

@@ -9,10 +9,10 @@ P0 = must, P1 = should, P2 = stretch. References point to the docs holding the d
 - [x] **T-01 Scaffold on Amplify Gen 3** (P0, 1.5h): `create-next-app` (Next ≥ 16.2, `--no-cache-components`), `aws amplifygen3 create --name actionbox`, `local init --type fullstack` (or `local backend add`), deps (09 §1), `engines.node >= 22.22.3`, Node 24. First `aws amplifygen3 deploy` to **preview**. ✔ The preview URL from the CLI serves the page, and `local run` works.
 - [x] **T-02 Design tokens and fonts** (P0, 1h): `@theme` from 07 §1, the dark block, next/font. ✔ The token page shows both themes.
 - [x] **T-03 UI components** (P0, 3h): the 07 §3 list. ✔ `/dev/ui` matches the design-system previews.
-- [ ] **T-04 DB migrations + RLS + sign-in** (P0, 2.5h): migrations from 09 §4 (`local migration create/apply`), grants, RLS and policies, `amplify.jsonc` `backend.auth` (email/password, plus Google if the owner made a client), login page + `createServerAuth` helper, `db-js` + Drizzle. ✔ Sign up, in and out works locally and on preview, and `local db lint` is clean.
+- [x] **T-04 DB migrations + RLS + sign-in** (P0, 2.5h): migrations from 09 §4 (`local migration create/apply`), grants, RLS and policies, `amplify.jsonc` `backend.auth` (email/password, plus Google if the owner made a client), login page + `createServerAuth` helper, `db-js` + Drizzle. ✔ Sign up, in and out works locally and on preview, and `local db lint` is clean.
 - [x] **T-05 Spike: OpenUI** (P0, 2h): library with `ActionButton`, `PRSummary` and one `defineAction`. Stream through the gateway, then `<Renderer>`, then log `onAction`. ✔ A generated button logs `{type:"ApprovePR", params}`.
 - [ ] **T-06 Spike: Composio** (P0, 2h): connect Gmail via `session.authorize`, run `GMAIL_FETCH_EMAILS`, and **verify the GitHub and Calendar slugs**. Update PROGRESS §3. ✔ Real emails come back, and the slug table is verified.
-- [ ] **T-07 Secrets + Bedrock integration** (P0, 45m): `var set … --secret` for every key (09 §2), `integration connect bedrock` (**owner approves**), `AI_MODEL_ID`. ✔ A route calling `generateText(fastModel)` works on preview.
+- [x] **T-07 Secrets + Bedrock integration** (P0, 45m): `var set … --secret` for every key (09 §2), `integration connect bedrock` (**owner approves**), `AI_MODEL_ID`. ✔ A route calling `generateText(fastModel)` works on preview.
 
 ## Phase 1: Core loop (Dec 12–15)
 - [ ] **T-08 Connections + onboarding pages** (P0, 3h) (06 FR-2). ✔ Three toolkits connect, and their status persists.

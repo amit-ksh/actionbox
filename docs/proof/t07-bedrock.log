@@ -1,0 +1,32 @@
+﻿# T-07 Bedrock integration (Kiro via aws-amplify skill, owner approved) 2026-12-10 16:33:52 +05:30
+
+> aws amplifygen3 integration connect bedrock --name actionbox_ai --app actionbox --arn arn:aws:bedrock:us-east-1:344323018165:inference-profile/us.amazon.nova-micro-v1:0 --env preview --env production
+OK Created Bedrock integration 'actionbox_ai'
+  Model:      us.amazon.nova-micro-v1:0
+OK Connected to preview
+OK Connected to production
+
+Note: this integration's environment variables and session policy are not
+available to the app until the environment is deployed again.
+
+Next:
+  Deploy preview to apply it:
+    aws amplifygen3 deploy --env preview
+  Deploy production to apply it:
+    aws amplifygen3 deploy --env production
+
+> aws amplifygen3 integration get --name actionbox_ai
+Integration 'actionbox_ai'
+  Type:       aws:bedrock:model
+  Model:      us.amazon.nova-micro-v1:0
+  CreatedAt:  2026-12-10 16:33 UTC+05:30
+  UpdatedAt:  2026-12-10 16:33 UTC+05:30
+
+Environment variables (resolved at deploy time):
+  BEDROCK_REGION   = us-east-1
+  BEDROCK_MODEL_ID = us.amazon.nova-micro-v1:0
+
+Referenced by:
+  actionbox (current)
+    production
+    preview

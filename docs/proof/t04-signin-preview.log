@@ -1,0 +1,34 @@
+﻿# T-04/T-07 preview sign-in + Bedrock check (Kiro via aws-amplify skill, owner approved test user) 2026-12-10 16:36:43 +05:30
+test user: kiro-t04-91487@example.com
+> backend user create --env preview --email <test> --email-verified
+OK Created sign-in user kiro-t04-91487@example.com (TCciztmiLLpBsLhNJeIeNQ7yI6iWxr9C) in environment 'preview' of app 'actionbox'
+> POST <backend>/auth/sign-in/email -> 200
+session cookie name: __Host-amplifygen3.session_token
+> GET /api/ai/ping (no cookie) -> 401
+> GET /api/ai/ping (signed in) -> ERR The remote server returned an error: (401) Unauthorized.
+
+> GET /inbox (signed in) -> 307
+> POST <backend>/auth/sign-out -> 200
+> GET /api/ai/ping (after sign-out) -> 401
+> backend user delete --env preview --email <test> --yes
+OK Deleted sign-in user kiro-t04-91487@example.com (TCciztmiLLpBsLhNJeIeNQ7yI6iWxr9C) from environment 'preview' of app 'actionbox'
+
+# retry with decoded cookie value 2026-12-10 16:37:29 +05:30
+test user: kiro-t04b-13113@example.com
+OK Created sign-in user kiro-t04b-13113@example.com (gz9YbdFgYDKRnqkGEQcZbeqyGerZ5tz2) in environment 'preview' of app 'actionbox'
+> GET /api/ai/ping (signed in, decoded) -> 401
+> GET /api/ai/ping (signed in, re-encoded) -> 401
+> GET /inbox (signed in) -> 307
+OK Deleted sign-in user kiro-t04b-13113@example.com (gz9YbdFgYDKRnqkGEQcZbeqyGerZ5tz2) from environment 'preview' of app 'actionbox'
+
+# retry with node fetch (raw cookie, as the browser sends it) 2026-12-10 16:40:19 +05:30
+test user: kiro-t04c-55239@example.com
+OK Created sign-in user kiro-t04c-55239@example.com (tlftuXyL6Op3QuTKKtfZxhIyPxeZoyTg) in environment 'preview' of app 'actionbox'
+> POST <backend>/auth/sign-in/email -> 200
+session cookie: __Host-amplifygen3.session_token
+> GET /api/ai/ping (signed out) -> 401 
+> GET /api/ai/ping (signed in)  -> 200 {"ok":true,"provider":"bedrock","text":"ok","ms":386}
+> GET /inbox (signed in)        -> 307 /onboard
+> POST <backend>/auth/sign-out -> 200
+> GET /api/ai/ping (after sign-out) -> 401
+OK Deleted sign-in user kiro-t04c-55239@example.com (tlftuXyL6Op3QuTKKtfZxhIyPxeZoyTg) from environment 'preview' of app 'actionbox'
