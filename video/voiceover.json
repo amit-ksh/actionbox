@@ -1,0 +1,14 @@
+{
+  "voice_id": "nPczCjzI2devNBz1zQrb",
+  "model_id": "eleven_multilingual_v2",
+  "voice_settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.25, "use_speaker_boost": true },
+  "scenes": [
+    { "id": "hook", "text": "Ask an AI what needs you today, and you get a wall of text. Actionbox burns the chat." },
+    { "id": "inbox", "text": "It reads Gmail, GitHub and Calendar through Composio, finds every to-do, and OpenUI turns each one into a live interface." },
+    { "id": "pr", "text": "A review request becomes a pull-request card. Diff, checks, approve. One tap, and it burns." },
+    { "id": "reply", "text": "An email comes with an AI draft in three tones. Pick friendly, tweak it, send." },
+    { "id": "conflict", "text": "Two meetings overlap? You see the clash and the free slots. Pick one, and the event moves." },
+    { "id": "ask", "text": "Need the big picture? Ask, and you get a generated screen, with counts, a table and a plan. Not a paragraph." },
+    { "id": "outro", "text": "Every app. One inbox. Zero chat. Actionbox, built with OpenUI, Composio and AWS Amplify." }
+  ]
+}

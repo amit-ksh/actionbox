@@ -123,7 +123,7 @@ export async function runAction(user: AppUser, req: ActionRequest) {
   if (user.demo) {
     // Demo mode: simulated, succeeds after 600 ms, never calls Composio.
     await new Promise((r) => setTimeout(r, 600));
-    await setStatus(user, item.id, "done");
+    await setStatus(user, item.id, "done", undefined, action.type);
     return { ok: true, status: "done" as const, simulated: true };
   }
 

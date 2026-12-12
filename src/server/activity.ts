@@ -95,7 +95,7 @@ async function demoActivity(now: Date): Promise<ActivityEntry[]> {
   for (const [id, st] of Object.entries(state)) {
     const it = pool.find((p) => p.id === id);
     if (!it || !st.t) continue;
-    const action = st.s === "done" ? "MarkDone" : st.s === "snoozed" ? "Snooze" : "Dismiss";
+    const action = st.a ?? (st.s === "done" ? "MarkDone" : st.s === "snoozed" ? "Snooze" : "Dismiss");
     out.push({ id: `demo:now:${id}`, at: new Date(st.t).toISOString(), action, label: actionLabel(action), ok: true, title: it.title, toolkit: it.source });
   }
   // Today: what this visitor started from the composer (simulated).

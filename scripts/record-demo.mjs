@@ -1,0 +1,200 @@
+// Drives the Burn The Chat demo (~60 s) in a clean Edge app window at a human pace, for screen recording
+// (Openscreen). Demo mode only: seeded data, simulated actions, zero API calls.
+//
+// Usage:
+//   npm run build && npx next start -p 3002        (or pass the preview URL)
+//   node scripts/record-demo.mjs [baseUrl] [--dark] [--step] [--countdown=5]
+//     --step       wait for Enter in this terminal before each scene (record scene by scene)
+//     --dark       record in dark theme
+//     --countdown  seconds before the first scene (start Openscreen recording in this time)
+// Scene lengths follow video/vo/timings.json when it exists (written by scripts/make-voiceover.mjs),
+// otherwise the estimates below. Park the real mouse outside the window: a drawn cursor shows the clicks.
+import { chromium } from "playwright-core";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createInterface } from "node:readline/promises";
+
+const args = process.argv.slice(2);
+const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3002";
+const step = args.includes("--step");
+const dark = args.includes("--dark");
+const shots = args.includes("--shots"); // save a screenshot at the end of each scene to .shots/
+const countdown = Number(args.find((a) => a.startsWith("--countdown="))?.split("=")[1] ?? 5);
+const W = 1440, H = 900;
+
+// Seconds per scene: from the generated voiceover when present.
+const EST = { hook: 7, inbox: 8, pr: 7.5, reply: 8, conflict: 8, ask: 8.5, outro: 6.5 };
+const timingsFile = "video/vo/timings.json";
+const LEN = existsSync(timingsFile) ? { ...EST, ...JSON.parse(readFileSync(timingsFile, "utf8")) } : EST;
+
+const ctx = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "ab-rec-")), {
+  channel: "msedge",
+  headless: false,
+  viewport: null,
+  colorScheme: dark ? "dark" : "light",
+  args: [`--app=${base}/`, `--window-size=${W},${H + 32}`, "--window-position=0,0", "--force-device-scale-factor=1", "--hide-scrollbars"],
+});
+const page = ctx.pages()[0] ?? (await ctx.newPage());
+
+// A drawn cursor with a click ripple (Playwright clicks don't move the OS pointer).
+await ctx.addInitScript(() => {
+  const css = `#ab-cur{position:fixed;left:0;top:0;width:22px;height:22px;z-index:2147483647;pointer-events:none;
+    transform:translate(-100px,-100px);transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+    #ab-cur svg{filter:drop-shadow(2px 2px 0 rgba(0,0,0,.35))}
+    .ab-ripple{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #7c5cff;
+    z-index:2147483646;pointer-events:none;animation:ab-rip .45s ease-out forwards}
+    @keyframes ab-rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}`;
+  const add = () => {
+    if (document.getElementById("ab-cur")) return;
+    const s = document.createElement("style"); s.textContent = css; document.head.append(s);
+    const c = document.createElement("div"); c.id = "ab-cur";
+    c.innerHTML = '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 2l15 8-6.5 1.6L8.5 18z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    document.body.append(c);
+    const last = sessionStorage.getItem("ab-cur");
+    if (last) c.style.transform = last;
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+});
+
+const wait = (s) => page.waitForTimeout(Math.round(s * 1000));
+async function pointTo(locator) {
+  await locator.scrollIntoViewIfNeeded();
+  const b = await locator.boundingBox();
+  if (!b) return;
+  const x = b.x + Math.min(b.width / 2, 60), y = b.y + b.height / 2;
+  await page.evaluate(([x, y]) => {
+    const c = document.getElementById("ab-cur");
+    if (!c) return;
+    const t = `translate(${x - 3}px, ${y - 2}px)`;
+    c.style.transform = t;
+    sessionStorage.setItem("ab-cur", t);
+  }, [x, y]);
+  await wait(0.6);
+  return { x, y };
+}
+async function tap(locator) {
+  const p = await pointTo(locator);
+  if (p) await page.evaluate(([x, y]) => {
+    const r = document.createElement("div"); r.className = "ab-ripple"; r.style.left = `${x}px`; r.style.top = `${y}px`;
+    document.body.append(r); setTimeout(() => r.remove(), 500);
+  }, [p.x, p.y]);
+  await locator.click();
+}
+/** Runs a scene and pads it to its voiceover length. */
+async function scene(name, fn) {
+  if (step) { const rl = createInterface({ input: process.stdin, output: process.stdout }); await rl.question(`\n[${name}] Enter to play… `); rl.close(); }
+  const t0 = Date.now();
+  console.log(`> ${name} (${LEN[name]} s)`);
+  await fn();
+  if (shots) await page.screenshot({ path: `.shots/rec-${name}.png` });
+  const left = LEN[name] - (Date.now() - t0) / 1000;
+  if (left > 0) await wait(left); else console.log(`  ${name} ran ${(-left).toFixed(1)} s over its voiceover`);
+}
+
+// Warm everything up before the countdown so the take has no cold loads.
+await page.goto(`${base}/`, { waitUntil: "networkidle" });
+if (dark) await page.evaluate(() => localStorage.setItem("ab-theme", "dark"));
+await page.evaluate(() => localStorage.setItem("ab-install-dismissed", "1")); // no install prompt over the cards
+await page.goto(`${base}/demo`, { waitUntil: "networkidle" });
+await page.locator(".ab-feedrow").first().waitFor({ timeout: 60_000 });
+await page.goto(`${base}/`, { waitUntil: "networkidle" });
+await page.evaluate(() => window.scrollTo(0, 0));
+await wait(1);
+
+if (!step) {
+  for (let i = countdown; i > 0; i--) { process.stdout.write(`\rStart recording… ${i} `); await wait(1); }
+  console.log("\rRecording take started.        ");
+}
+
+await scene("hook", async () => {
+  await wait(1.5); // hero
+  if (shots) await page.screenshot({ path: ".shots/rec-hero.png" });
+  const burn = page.locator("[data-burn-toggle]").first();
+  if (await burn.count()) {
+    // Smooth scroll to the chat-vs-interface section, then burn the chat.
+    await burn.evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "center" }));
+    await wait(1.4);
+    await tap(burn);
+    await wait(1.8);
+  }
+});
+
+await scene("inbox", async () => {
+  const open = page.locator('a[href="/demo"]:visible').first();
+  await tap(open);
+  await page.waitForURL(/\/inbox/, { timeout: 60_000 });
+  await page.locator(".ab-feedrow").first().waitFor();
+  await wait(1.2);
+  // Glide over the three sources so the viewer sees the mix.
+  for (const t of ["Contract terms", "Conflict at 3:00 PM"]) await pointTo(page.locator(".ab-feedrow", { hasText: t }));
+});
+
+await scene("pr", async () => {
+  await tap(page.locator(".ab-feedrow", { hasText: "refactor auth middleware" }));
+  const approve = page.locator(".ab-detail").getByRole("button", { name: /^Approve/ });
+  await approve.waitFor({ timeout: 30_000 });
+  await wait(1.8);
+  await tap(approve);
+  await wait(0.5);
+  await tap(page.getByRole("button", { name: /^Yes,/ }));
+  await page.getByText(/PR approved/).waitFor({ timeout: 10_000 });
+});
+
+await scene("reply", async () => {
+  await tap(page.locator(".ab-feedrow", { hasText: "Re: Contract terms" }));
+  await page.locator(".ab-detail textarea").waitFor({ timeout: 30_000 });
+  await wait(1.2);
+  await tap(page.locator(".ab-detail").getByRole("button", { name: "friendly" }));
+  await wait(1.4);
+  await tap(page.locator(".ab-detail").getByRole("button", { name: /^Send/ }));
+  await wait(0.4);
+  await tap(page.getByRole("button", { name: /^Yes,/ }));
+  await page.getByText(/Reply sent/).waitFor({ timeout: 10_000 });
+});
+
+await scene("conflict", async () => {
+  await tap(page.locator(".ab-feedrow", { hasText: "Conflict at 3:00 PM" }));
+  const slots = page.locator(".ab-detail .ab-slot");
+  await slots.first().waitFor({ timeout: 30_000 });
+  await wait(1.5);
+  if ((await slots.count()) > 1) await tap(slots.nth(1));
+  await wait(0.8);
+  await tap(page.locator(".ab-detail").getByRole("button", { name: /^Move/ }));
+  await wait(0.4);
+  await tap(page.getByRole("button", { name: /^Yes,/ }));
+  await page.getByText(/Event moved/).waitFor({ timeout: 10_000 });
+});
+
+await scene("ask", async () => {
+  const ask = page.locator(".ab-ask input");
+  await tap(ask);
+  await page.keyboard.type("What's urgent today?", { delay: 55 });
+  await wait(0.3);
+  await page.keyboard.press("Enter");
+  await page.locator(".ab-detail").getByText("Start here").waitFor({ timeout: 30_000 });
+});
+
+await scene("outro", async () => {
+  await tap(page.locator('nav[aria-label="App"]').getByRole("link", { name: /Activity/ }));
+  await page.locator("button.ab-heat-cell").first().waitFor({ timeout: 30_000 });
+  await wait(1.6);
+  // End card in the brand tokens.
+  await page.evaluate(() => {
+    const d = document.createElement("div");
+    d.style.cssText = "position:fixed;inset:0;z-index:2147483640;display:grid;place-items:center;background:var(--paper);opacity:0;transition:opacity .5s";
+    d.innerHTML = `<div style="text-align:center;font-family:var(--font-display, var(--font-sans));color:var(--ink)">
+      <div style="font-size:84px;line-height:1.05;font-weight:800;letter-spacing:-.03em">Actionbox</div>
+      <div style="font-size:28px;line-height:1.3;margin-top:14px">Burn the backlog, not the chat.</div>
+      <div style="margin-top:28px;display:inline-block;padding:10px 18px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--lime);font-family:var(--font-mono, monospace);font-size:16px">
+        Built with OpenUI · Composio · AWS Amplify</div></div>`;
+    document.body.append(d);
+    document.getElementById("ab-cur")?.remove();
+    requestAnimationFrame(() => (d.style.opacity = "1"));
+  });
+});
+
+await wait(1.5);
+if (shots) await page.screenshot({ path: ".shots/rec-endcard.png" });
+console.log("Take finished. Stop the recording.");
+await ctx.close();

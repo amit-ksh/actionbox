@@ -33,7 +33,7 @@ export function toFeedItem(r: ActionItemRow): FeedItem {
 
 /* ---------- demo state (cookie) ---------- */
 export const DEMO_STATE = "ab_demo_state";
-type DemoState = Record<string, { s: "done" | "snoozed" | "dismissed"; u?: string; t?: number }>;
+type DemoState = Record<string, { s: "done" | "snoozed" | "dismissed"; u?: string; t?: number; a?: string }>;
 export async function readDemoState(): Promise<DemoState> {
   try {
     return JSON.parse((await cookies()).get(DEMO_STATE)?.value ?? "{}") as DemoState;
@@ -162,11 +162,12 @@ export async function getItem(user: AppUser, id: string): Promise<FeedItem | nul
   return r ? toFeedItem(r) : null;
 }
 
-export async function setStatus(user: AppUser, id: string, status: "open" | "snoozed" | "done" | "dismissed", until?: string) {
+/** `action` (demo only) records which card action resolved the item, for the Activity list. */
+export async function setStatus(user: AppUser, id: string, status: "open" | "snoozed" | "done" | "dismissed", until?: string, action?: string) {
   if (user.demo) {
     const st = await readDemoState();
     if (status === "open") delete st[id];
-    else st[id] = { s: status, u: until, t: Date.now() };
+    else st[id] = { s: status, u: until, t: Date.now(), ...(action ? { a: action } : {}) };
     await writeDemoState(st);
     return true;
   }
