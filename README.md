@@ -2,6 +2,10 @@
 
 **Burn the backlog, not the chat.** Actionbox connects Gmail, GitHub and Google Calendar through Composio, finds the action items hiding in them, and renders each one as a generated interface (OpenUI) that you resolve in one tap: approve the PR, send the reply, accept the invite, move the meeting.
 
+[![Watch the Actionbox demo (2:24)](docs/cover.png)](https://youtu.be/L3fj5PxKGRw)
+
+▶️ **[Watch the demo video (2:24)](https://youtu.be/L3fj5PxKGRw)**
+
 - **Live (preview):** https://preview-wbqf--actionbox.amplify.app — open `/demo` for the seeded demo (no sign-in, no API keys, actions are simulated).
 - **Production:** added after the production deploy (T-24).
 - Built for **Burn The Chat: OpenUI Buildathon** (Application track) and **AWS Amplify Your Ideas** (#workplace-efficiency).
@@ -30,7 +34,9 @@
 
 - **AWS Amplify Gen 3 hosting** for the Next.js 16 app (Node 24 server, streaming responses), `preview` and `production` environments.
 - **Amplify Gen 3 backend:** managed Postgres with SQL migrations and row level security (`migrations/`), built-in email/password sign-in (`amplify.jsonc`), `@aws-amplifygen3/db-js` + Drizzle on the server.
-- **Amazon Bedrock** through the Amplify Bedrock integration (AI SDK 7 + `@ai-sdk/amazon-bedrock`) for classification and reply drafts. Until it is connected, the app falls back to the OpenUI gateway model and then to a deterministic classifier.
+- **Amazon Bedrock** (Nova Micro, pinned inference profile) through the Amplify Bedrock integration (AI SDK 7 + `@ai-sdk/amazon-bedrock`) for triage, reply drafts and composer proposals. `AI_PROVIDER=bedrock` selects it for triage and drafts (`openui` uses the OpenUI gateway model); a deterministic classifier is the last fallback.
+- **Amazon Transcribe Streaming** for dictation in the composer.
+- **AWS IAM:** the preview environment runs under a least-privilege runtime role (Bedrock model + Transcribe only, policy in `infra/iam/`).
 - Secrets live in Amplify (`aws amplifygen3 var set KEY --secret`), never in code or `NEXT_PUBLIC_*`.
 
 ## Built with the AWS Agent Toolkit
