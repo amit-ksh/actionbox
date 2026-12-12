@@ -1,6 +1,6 @@
 // Generates the demo voiceover with ElevenLabs: one MP3 per scene plus video/vo/timings.json
 // (scene lengths that scripts/record-demo.mjs uses, so the take lines up with the audio).
-// Needs ELEVENLABS_API_KEY in .env.local (a key with the "Text to Speech" permission). Never printed.
+// Needs ELEVENLABS_API_KEY (or ELEVENLABS_KEY) in .env.local (a key with the "Text to Speech" permission). Never printed.
 // Usage: node scripts/make-voiceover.mjs [--voice=<voice_id>] [--only=hook,pr]
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8").split(/\r?\n/).filter((l) => /^[A-Z0-9_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()]),
 );
-const key = process.env.ELEVENLABS_API_KEY ?? env.ELEVENLABS_API_KEY;
+const key = process.env.ELEVENLABS_API_KEY ?? env.ELEVENLABS_API_KEY ?? env.ELEVENLABS_KEY;
 if (!key) throw new Error("Set ELEVENLABS_API_KEY in .env.local (ElevenLabs > Developers > API keys, with Text to Speech access).");
 
 const cfg = JSON.parse(readFileSync("video/voiceover.json", "utf8"));

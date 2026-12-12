@@ -7,12 +7,14 @@
 //     --step       wait for Enter in this terminal before each scene (record scene by scene)
 //     --dark       record in dark theme
 //     --countdown  seconds before the first scene (start Openscreen recording in this time)
+//     --video=out.mp4  record without a screen recorder: headless frames + voiceover -> MP4 (ffmpeg)
 // Scene lengths follow video/vo/timings.json when it exists (written by scripts/make-voiceover.mjs),
 // otherwise the estimates below. Park the real mouse outside the window: a drawn cursor shows the clicks.
 import { chromium } from "playwright-core";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { createInterface } from "node:readline/promises";
 
 const args = process.argv.slice(2);
@@ -20,7 +22,10 @@ const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3002";
 const step = args.includes("--step");
 const dark = args.includes("--dark");
 const shots = args.includes("--shots"); // save a screenshot at the end of each scene to .shots/
-const countdown = Number(args.find((a) => a.startsWith("--countdown="))?.split("=")[1] ?? 5);
+// --video=<out.mp4>: no screen recorder needed. Headless capture of the page's own frames (CDP screencast, sharp
+// JPEG frames with timestamps), assembled by ffmpeg at 30 fps and muxed with video/vo/voiceover-full.mp3.
+const videoOut = args.find((a) => a.startsWith("--video="))?.split("=")[1];
+const countdown = videoOut ? 0 : Number(args.find((a) => a.startsWith("--countdown="))?.split("=")[1] ?? 5);
 const W = 1440, H = 900;
 
 // Seconds per scene: from the generated voiceover when present.
@@ -30,10 +35,13 @@ const LEN = existsSync(timingsFile) ? { ...EST, ...JSON.parse(readFileSync(timin
 
 const ctx = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "ab-rec-")), {
   channel: "msedge",
-  headless: false,
-  viewport: null,
+  headless: Boolean(videoOut),
+  viewport: videoOut ? { width: W, height: H } : null,
+  deviceScaleFactor: videoOut ? 1 : undefined,
   colorScheme: dark ? "dark" : "light",
-  args: [`--app=${base}/`, `--window-size=${W},${H + 32}`, "--window-position=0,0", "--force-device-scale-factor=1", "--hide-scrollbars"],
+  args: videoOut
+    ? ["--hide-scrollbars", "--force-device-scale-factor=1"]
+    : [`--app=${base}/`, `--window-size=${W},${H + 32}`, "--window-position=0,0", "--force-device-scale-factor=1", "--hide-scrollbars"],
 });
 const page = ctx.pages()[0] ?? (await ctx.newPage());
 
@@ -82,9 +90,11 @@ async function tap(locator) {
   await locator.click();
 }
 /** Runs a scene and pads it to its voiceover length. */
+const sceneStart = {}; // seconds from the take start, per scene
 async function scene(name, fn) {
   if (step) { const rl = createInterface({ input: process.stdin, output: process.stdout }); await rl.question(`\n[${name}] Enter to play… `); rl.close(); }
   const t0 = Date.now();
+  sceneStart[name] = takeStart ? t0 / 1000 - takeStart : 0;
   console.log(`> ${name} (${LEN[name]} s)`);
   await fn();
   if (shots) await page.screenshot({ path: `.shots/rec-${name}.png` });
@@ -101,6 +111,23 @@ await page.locator(".ab-feedrow").first().waitFor({ timeout: 60_000 });
 await page.goto(`${base}/`, { waitUntil: "networkidle" });
 await page.evaluate(() => window.scrollTo(0, 0));
 await wait(1);
+
+// Frame capture starts exactly at the first scene, so the voiceover track lines up from 0:00.
+const frames = [];
+let cdp, framesDir, takeStart = 0;
+if (videoOut) {
+  framesDir = mkdtempSync(join(tmpdir(), "ab-frames-"));
+  cdp = await ctx.newCDPSession(page);
+  cdp.on("Page.screencastFrame", async ({ data, metadata, sessionId }) => {
+    const file = join(framesDir, `f${String(frames.length).padStart(5, "0")}.jpg`);
+    frames.push({ file, t: metadata.timestamp });
+    writeFileSync(file, Buffer.from(data, "base64"));
+    await cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => undefined);
+  });
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 95, maxWidth: W, maxHeight: H, everyNthFrame: 1 });
+  takeStart = Date.now() / 1000;
+  console.log("Capturing frames…");
+}
 
 if (!step) {
   for (let i = countdown; i > 0; i--) { process.stdout.write(`\rStart recording… ${i} `); await wait(1); }
@@ -196,5 +223,38 @@ await scene("outro", async () => {
 
 await wait(1.5);
 if (shots) await page.screenshot({ path: ".shots/rec-endcard.png" });
-console.log("Take finished. Stop the recording.");
+if (!videoOut) console.log("Take finished. Stop the recording.");
+const takeEnd = Date.now() / 1000;
+if (videoOut) await cdp.send("Page.stopScreencast").catch(() => undefined);
 await ctx.close();
+
+if (videoOut) {
+  // Variable-rate frame list (each frame shown until the next), then 30 fps H.264 + the voiceover.
+  if (!frames.length) throw new Error("no frames captured");
+  const lines = ["ffconcat version 1.0"];
+  frames.forEach((f, i) => {
+    const start = i === 0 ? takeStart : f.t;
+    const next = frames[i + 1]?.t ?? takeEnd;
+    lines.push(`file '${f.file.replace(/\\/g, "/")}'`, `duration ${Math.max(0.001, next - start).toFixed(4)}`);
+  });
+  lines.push(`file '${frames.at(-1).file.replace(/\\/g, "/")}'`);
+  const list = join(framesDir, "frames.txt");
+  writeFileSync(list, lines.join("\n"));
+  mkdirSync(dirname(videoOut), { recursive: true });
+  // Each scene's voiceover clip starts when that scene actually started on screen (no drift if one runs long).
+  const clips = Object.keys(sceneStart).map((name, i) => ({ name, file: `video/vo/${String(i + 1).padStart(2, "0")}-${name}.mp3` })).filter((c) => existsSync(c.file));
+  const ff = ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", list];
+  for (const c of clips) ff.push("-i", c.file);
+  ff.push("-c:v", "libx264", "-preset", "slow", "-crf", "16", "-movflags", "+faststart");
+  if (clips.length) {
+    const delays = clips.map((c, i) => `[${i + 1}:a]adelay=${Math.round(sceneStart[c.name] * 1000 + 150)}:all=1[a${i}]`).join(";");
+    const mix = `${clips.map((_, i) => `[a${i}]`).join("")}amix=inputs=${clips.length}:normalize=0:duration=longest[aout]`;
+    ff.push("-filter_complex", `[0:v]fps=30,scale=${W}:${H}:flags=lanczos,format=yuv420p[vout];${delays};${mix}`, "-map", "[vout]", "-map", "[aout]", "-c:a", "aac", "-b:a", "192k");
+  } else {
+    ff.push("-vf", `fps=30,scale=${W}:${H}:flags=lanczos,format=yuv420p`);
+  }
+  ff.push("-t", (takeEnd - takeStart).toFixed(2), videoOut);
+  execFileSync("ffmpeg", ff, { stdio: "inherit" });
+  rmSync(framesDir, { recursive: true, force: true });
+  console.log(`${frames.length} frames, ${(takeEnd - takeStart).toFixed(1)} s -> ${videoOut}${clips.length ? ` (voiceover: ${clips.length} lines)` : ""}`);
+}
