@@ -1,0 +1,19 @@
+{
+  "voice_id": "nPczCjzI2devNBz1zQrb",
+  "model_id": "eleven_multilingual_v2",
+  "voice_settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.25, "use_speaker_boost": true },
+  "scenes": [
+    { "id": "hook", "text": "My work lives in Gmail, GitHub and Calendar. Ask an AI what needs me today, and I get a wall of text. So I built Actionbox. It burns the chat, and hands me the interface instead." },
+    { "id": "inbox", "text": "Actionbox connects my apps through Composio and reads a week of email, pull requests, issues and invites. Amazon Bedrock decides which ones really need me, and drops the newsletters before I ever see them." },
+    { "id": "pr", "text": "Each item becomes a card generated with OpenUI. A review request shows the diff, the checks, and an approve button. Confirm, and the approval goes straight to GitHub." },
+    { "id": "reply", "text": "An email that needs an answer arrives with three drafts in different tones. Pick one, edit it, and send it, without opening Gmail." },
+    { "id": "conflict", "text": "Two meetings overlap? The card shows the clash, and the slots that are free for everyone. Pick one, and the event moves." },
+    { "id": "ask", "text": "Ask a question, and the answer is a screen, not a paragraph: counts, a table, and where to start." },
+    { "id": "compose", "text": "To start something new, I type it, or say it. Amazon Transcribe handles the voice, Bedrock turns the request into an editable card, and nothing is sent until I confirm." },
+    { "id": "arch", "text": "Under the hood, it's one Next.js 16 app on AWS Amplify Gen 3. Amplify hosts it with streaming server rendering, and gives it a managed Postgres database with row-level security on every table, plus built-in sign-in with email verification. Bedrock comes through Amplify's integration, pinned to Nova Micro." },
+    { "id": "security", "text": "The model never acts on its own. Every button is checked against an allow-list, every ID is matched to the user's own data, and anything outbound needs a confirmation. Emails are treated as data, never as instructions." },
+    { "id": "toolkit", "text": "I built it with the AWS Agent Toolkit. The aws-amplify skill drove every Amplify step, from creating the app and writing migrations, to connecting Bedrock and deploying. And every step is logged in the repo." },
+    { "id": "mobile", "text": "It's an installable web app, so it works just as well on a phone, with a bottom sheet and swipe gestures." },
+    { "id": "outro", "text": "It runs on the Amplify free plan, and Bedrock costs cents. Actionbox. Burn the backlog, not the chat." }
+  ]
+}

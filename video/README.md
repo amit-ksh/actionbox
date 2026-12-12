@@ -42,3 +42,17 @@ The key can be `ELEVENLABS_API_KEY` or `ELEVENLABS_KEY` in `.env.local`.
 Shows OpenUI rendering a card from your real inbox: sign in on preview, **Refresh**, open the interview invite,
 let the card stream in. Record it separately and cut it in after scene 2. Don't press an outbound button on camera unless
 you mean to send it: real mode really sends.
+
+## AWS Amplify hackathon cut (~2:25, limit 3:00)
+
+Lines in `aws/voiceover.json` (12 scenes). Same product walkthrough, plus the composer (Transcribe + Bedrock) and slides
+built from the app's design tokens (`scripts/demo-slides.mjs`): architecture on Amplify Gen 3, safety by design, the Agent
+Toolkit's aws-amplify skill (real lines from `docs/proof/` and the git log), phone screens, cost and links.
+
+```
+node scripts/make-voiceover.mjs --cut=aws
+node scripts/record-demo.mjs --cut=aws --video=video/out/actionbox-aws-demo.mp4
+```
+
+Before submitting: switch classify/drafts to Bedrock (`AI_PROVIDER=bedrock`, decision D14), since the voiceover says Bedrock
+does triage and drafts.

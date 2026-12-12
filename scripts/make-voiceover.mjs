@@ -11,14 +11,18 @@ const env = Object.fromEntries(
 const key = process.env.ELEVENLABS_API_KEY ?? env.ELEVENLABS_API_KEY ?? env.ELEVENLABS_KEY;
 if (!key) throw new Error("Set ELEVENLABS_API_KEY in .env.local (ElevenLabs > Developers > API keys, with Text to Speech access).");
 
-const cfg = JSON.parse(readFileSync("video/voiceover.json", "utf8"));
 const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.split("=")[1];
+// --cut=aws: the AWS hackathon cut (video/aws/voiceover.json -> video/vo-aws/).
+const cut = arg("cut");
+const cfgPath = cut ? `video/${cut}/voiceover.json` : "video/voiceover.json";
+const VO = cut ? `video/vo-${cut}` : "video/vo";
+const cfg = JSON.parse(readFileSync(cfgPath, "utf8"));
 const voice = arg("voice") ?? cfg.voice_id;
 const only = arg("only")?.split(",");
 const PAD = 0.6; // seconds of breathing room after each line
 
-mkdirSync("video/vo", { recursive: true });
-const timingsPath = "video/vo/timings.json";
+mkdirSync(VO, { recursive: true });
+const timingsPath = `${VO}/timings.json`;
 const timings = existsSync(timingsPath) ? JSON.parse(readFileSync(timingsPath, "utf8")) : {};
 
 function duration(file, bytes) {
@@ -45,7 +49,7 @@ for (const [i, s] of cfg.scenes.entries()) {
   });
   if (!res.ok) throw new Error(`ElevenLabs ${res.status} for "${s.id}": ${(await res.text()).slice(0, 300)}`);
   const buf = Buffer.from(await res.arrayBuffer());
-  const file = `video/vo/${String(i + 1).padStart(2, "0")}-${s.id}.mp3`;
+  const file = `${VO}/${String(i + 1).padStart(2, "0")}-${s.id}.mp3`;
   writeFileSync(file, buf);
   const sec = duration(file, buf.length);
   timings[s.id] = Math.round((sec + PAD) * 10) / 10;
@@ -58,7 +62,7 @@ console.log(`timings -> ${timingsPath} (total ${total.toFixed(1)} s)`);
 
 // One continuous track for the editor, when ffmpeg is installed.
 try {
-  const list = cfg.scenes.map((s, i) => `video/vo/${String(i + 1).padStart(2, "0")}-${s.id}.mp3`);
+  const list = cfg.scenes.map((s, i) => `${VO}/${String(i + 1).padStart(2, "0")}-${s.id}.mp3`);
   const parts = [], filters = [];
   list.forEach((f, i) => {
     parts.push("-i", f);
@@ -66,8 +70,8 @@ try {
     filters.push(`[${i}:a]apad,atrim=0:${pad}[a${i}]`);
   });
   const fc = `${filters.join(";")};${list.map((_, i) => `[a${i}]`).join("")}concat=n=${list.length}:v=0:a=1[out]`;
-  execFileSync("ffmpeg", ["-y", "-v", "error", ...parts, "-filter_complex", fc, "-map", "[out]", "video/vo/voiceover-full.mp3"]);
-  console.log("full track -> video/vo/voiceover-full.mp3 (scene starts match the recording)");
+  execFileSync("ffmpeg", ["-y", "-v", "error", ...parts, "-filter_complex", fc, "-map", "[out]", `${VO}/voiceover-full.mp3`]);
+  console.log(`full track -> ${VO}/voiceover-full.mp3`, " (scene starts match the recording)");
 } catch {
   console.log("ffmpeg not found: place the scene MP3s on the timeline at each scene's start.");
 }
