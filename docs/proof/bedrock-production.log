@@ -103,3 +103,9 @@ Next:
     aws amplifygen3 domain get www.actionbox.tech
   Wait until done:
     aws amplifygen3 domain verify www.actionbox.tech --watch
+
+$ aws amplifygen3 deploy -e production  (owner: 'deploy the changes', 2026-12-13: pricing + legal pages)
+DeploymentID aonqwlx3z2 created in Environment production!
+  OK Deployment succeeded! (51s)
+OK Backend READY on branch production: no new migrations, 2 already applied; /health answers 200 after 1s
+OK https://actionbox.amplify.app answers 200 after 4s
