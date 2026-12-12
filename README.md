@@ -6,7 +6,7 @@
 
 ▶️ **[Watch the demo video (2:24)](https://youtu.be/L3fj5PxKGRw)**
 
-- **Live (preview):** https://preview-wbqf--actionbox.amplify.app — open `/demo` for the seeded demo (no sign-in, no API keys, actions are simulated).
+- **Live:** https://actionbox.tech — open https://actionbox.tech/demo for the seeded demo (no sign-in, no API keys, actions are simulated).
 - **Production:** added after the production deploy (T-24).
 - Built for **Burn The Chat: OpenUI Buildathon** (Application track) and **AWS Amplify Your Ideas** (#workplace-efficiency).
 

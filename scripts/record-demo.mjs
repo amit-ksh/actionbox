@@ -38,7 +38,7 @@ const ORDER = cfg.scenes.map((s) => s.id);
 const EST = Object.fromEntries(cfg.scenes.map((s) => [s.id, Math.max(5, s.text.split(/\s+/).length / 2.4 + 0.6)]));
 const timingsFile = `${VO}/timings.json`;
 const LEN = existsSync(timingsFile) ? { ...EST, ...JSON.parse(readFileSync(timingsFile, "utf8")) } : EST;
-const LIVE_URL = "https://preview-wbqf--actionbox.amplify.app"; // from the CLI's deploy output (docs/proof)
+const LIVE_URL = "https://actionbox.tech"; // production custom domain (aws amplifygen3 domain add, docs/proof/bedrock-production.log)
 const REPO_URL = "https://github.com/amit-ksh/actionbox";
 
 const ctx = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "ab-rec-")), {

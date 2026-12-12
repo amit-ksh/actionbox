@@ -25,7 +25,7 @@ AWS Amplify · Amazon Bedrock · Amazon Transcribe · AWS IAM
 **Actionbox** finds the action items hiding across Gmail, GitHub and Google Calendar, and turns each one into a small generated interface you resolve in one tap: approve the pull request, send the reply, accept the invite, move the meeting. It runs on **AWS Amplify Gen 3** with **Amazon Bedrock** and **Amazon Transcribe**.
 
 ▶️ **Demo video:** https://youtu.be/L3fj5PxKGRw
-🌐 **Live app:** https://preview-wbqf--actionbox.amplify.app (open `/demo` to try it without signing in)
+🌐 **Live app:** https://actionbox.tech (open https://actionbox.tech/demo to try it without signing in)
 💻 **Code:** https://github.com/amit-ksh/actionbox
 
 ![Actionbox](https://raw.githubusercontent.com/amit-ksh/actionbox/main/docs/cover.png)

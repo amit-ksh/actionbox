@@ -73,3 +73,33 @@ Next:
     aws amplifygen3 domain get actionbox.tech
   Wait until done:
     aws amplifygen3 domain verify actionbox.tech --watch
+
+$ aws amplifygen3 domain verify actionbox.tech --watch --timeout 30m
+Waiting for actionbox.tech to verify...
+  Status: Pending certificate validation
+  Status: Provisioning
+  Status: Creating
+  Status: Active
+OK actionbox.tech is active
+active
+exit 0
+/ /login -> 200 on https://actionbox.tech (via its A record)
+
+$ aws amplifygen3 domain add www.actionbox.tech --redirect-to actionbox.tech --dns-type manual
+
+Waiting for DNS records...
+OK Added www.actionbox.tech to app 'actionbox'
+
+  Domain:       www.actionbox.tech
+  Redirect:     actionbox.tech (301)
+  Status:       Verifying
+
+TYPE   NAME                                   VALUE
+CNAME  _f90a3ae24e5989ec9f3943cbb780ce92.www  _3ece1cebbb46da704026ed69765c166c.wzccmgtwzk.acm-validations.aws.
+CNAME  www                                    actionbox.amplify.app
+
+Next:
+  Check status:
+    aws amplifygen3 domain get www.actionbox.tech
+  Wait until done:
+    aws amplifygen3 domain verify www.actionbox.tech --watch
