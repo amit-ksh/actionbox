@@ -42,3 +42,6 @@ Thumbs.db
 .shots/
 
 .shots/
+
+# AWS App Monetization skill local state
+.monetize/

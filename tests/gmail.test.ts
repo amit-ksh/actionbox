@@ -87,6 +87,20 @@ describe("Gmail invitation emails", () => {
   it("parses times and ids defensively", () => {
     expect(parseWhen("Fri 11 Dec 2026 5 - 6pm (IST)")?.start).toBe("2026-12-11T11:30:00.000Z");
     expect(parseWhen("sometime soon")).toBeUndefined();
+    // Real subject shape: start without a year, end on the next day (Google drops the current year).
+    const ref = new Date("2026-12-11T20:10:04Z");
+    expect(parseWhen("Tue 29 Dec 11:30pm - Wed 30 Dec 2026 1am (IST)", ref)).toEqual({
+      start: "2026-12-29T18:00:00.000Z",
+      end: "2026-12-29T19:30:00.000Z",
+    });
+    expect(parseWhen("Mon 14 Dec 3pm - 4pm (IST)", ref)?.start).toBe("2026-12-14T09:30:00.000Z");
+    expect(parseWhen("Fri 8 Jan 10am - 11am (PST)", ref)?.start).toBe("2027-01-08T18:00:00.000Z");
+    expect(parseWhen("Thu 31 Dec 10pm - Fri 1 Jan 2027 1am (IST)", ref)).toEqual({
+      start: "2026-12-31T16:30:00.000Z",
+      end: "2026-12-31T19:30:00.000Z",
+    });
+    expect(parseWhen("Fri 11 Dec 2026 5pm - 6pm (IST)")?.end).toBe("2026-12-11T12:30:00.000Z");
+    expect(parseWhen("Fri 11 Dec 2026 11pm - 1am (IST)")?.end).toBe("2026-12-11T19:30:00.000Z");
     expect(eventIdFromText("no link here")).toBeUndefined();
     expect(stripAddresses("Invitation: X @ Fri (a@b.com)")).toBe("Invitation: X @ Fri");
   });

@@ -166,7 +166,7 @@ function AllApps({ apps, busy, onConnect, onDisconnect }: {
         </div>
         <label className="ab-field" style={{ flex: "0 1 320px" }}>
           <span className="ab-label">Search apps</span>
-          <input className="ab-input" type="search" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Notion, Slack, CRM…" />
+          <input className="ab-input" type="search" name="app-search" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Notion, Slack, CRM…" />
         </label>
       </div>
       {error && <ErrorState message="Couldn't load the app catalogue." onRetry={() => void refetch()} />}

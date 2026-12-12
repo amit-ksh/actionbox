@@ -85,7 +85,7 @@ export const DraftEditor = defineComponent({
     return (
       <label className="ab-field">
         {props.label ?? "AI draft, edit before sending"}
-        <textarea className="ab-textarea" style={{ minHeight: 84 }} value={String(field.value ?? "")} onChange={(e) => field.setValue(e.target.value)} />
+        <textarea className="ab-textarea" name={props.name} style={{ minHeight: 84 }} value={String(field.value ?? "")} onChange={(e) => field.setValue(e.target.value)} />
       </label>
     );
   },
@@ -159,7 +159,7 @@ export const ReviewBox = defineComponent({
     return (
       <label className="ab-field">
         {props.label ?? "Review comment (optional)"}
-        <textarea className="ab-textarea" style={{ minHeight: 64 }} value={String(field.value ?? "")} onChange={(e) => field.setValue(e.target.value)} />
+        <textarea className="ab-textarea" name={props.name} style={{ minHeight: 64 }} value={String(field.value ?? "")} onChange={(e) => field.setValue(e.target.value)} />
       </label>
     );
   },

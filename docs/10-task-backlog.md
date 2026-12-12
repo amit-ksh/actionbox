@@ -11,7 +11,7 @@ P0 = must, P1 = should, P2 = stretch. References point to the docs holding the d
 - [x] **T-03 UI components** (P0, 3h): the 07 §3 list. ✔ `/dev/ui` matches the design-system previews.
 - [x] **T-04 DB migrations + RLS + sign-in** (P0, 2.5h): migrations from 09 §4 (`local migration create/apply`), grants, RLS and policies, `amplify.jsonc` `backend.auth` (email/password, plus Google if the owner made a client), login page + `createServerAuth` helper, `db-js` + Drizzle. ✔ Sign up, in and out works locally and on preview, and `local db lint` is clean.
 - [x] **T-05 Spike: OpenUI** (P0, 2h): library with `ActionButton`, `PRSummary` and one `defineAction`. Stream through the gateway, then `<Renderer>`, then log `onAction`. ✔ A generated button logs `{type:"ApprovePR", params}`.
-- [ ] **T-06 Spike: Composio** (P0, 2h): connect Gmail via `session.authorize`, run `GMAIL_FETCH_EMAILS`, and **verify the GitHub and Calendar slugs**. Update PROGRESS §3. ✔ Real emails come back, and the slug table is verified.
+- [x] **T-06 Spike: Composio** (P0, 2h): connect Gmail via `session.authorize`, run `GMAIL_FETCH_EMAILS`, and **verify the GitHub and Calendar slugs**. Update PROGRESS §3. ✔ Real emails come back, and the slug table is verified.
 - [x] **T-07 Secrets + Bedrock integration** (P0, 45m): `var set … --secret` for every key (09 §2), `integration connect bedrock` (**owner approves**), `AI_MODEL_ID`. ✔ A route calling `generateText(fastModel)` works on preview.
 
 ## Phase 1: Core loop (Dec 12–15)
@@ -41,7 +41,7 @@ P0 = must, P1 = should, P2 = stretch. References point to the docs holding the d
 - [ ] **T-26b Submit Burn The Chat** (P0, owner): Application track, plus a **public X + LinkedIn post tagging @openuidev**. ✔ Accepted.
 
 ## Phase 4: AWS hackathon polish (Dec 21 – Jan 15)
-- [ ] **T-30 Bedrock AI drafts with tones** (P1): draft replies via `generateText(fastModel)` with tone variants, shown in the reply card.
+- [x] **T-30 Bedrock AI drafts with tones** (P1): draft replies via `generateText(fastModel)` with tone variants, shown in the reply card.
 - [ ] **T-31 Keep-warm / scheduled sync** (P1): `.github/workflows/cron-sync.yml` (every 30 min) → `/api/cron/sync` with `CRON_SECRET`. ✔ The backend never pauses during judging.
 - [x] **T-32 Architecture diagram** (P0): SVG or PNG for the README and article (Amplify Hosting, Gen 3 Postgres + auth, Bedrock, OpenUI gateway, Composio).
 - [ ] **T-33 Tests + error handling pass** (P0): unit tests, Playwright demo flow, `local db lint`, Lighthouse.

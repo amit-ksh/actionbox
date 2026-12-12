@@ -1,4 +1,5 @@
 "use client";
+import "@/lib/zod-config";
 import { useState, type ReactNode } from "react";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";

@@ -172,7 +172,7 @@ export function AskBar({
   return (
     <label className={cx("ab-ask", className)}>
       <span className="ab-label">Ask</span>
-      <input ref={ref} type="text" aria-label="Ask Actionbox" {...rest} />
+      <input ref={ref} type="text" name="ask" aria-label="Ask Actionbox" {...rest} />
       <span className="ab-kbd">/</span>
     </label>
   );

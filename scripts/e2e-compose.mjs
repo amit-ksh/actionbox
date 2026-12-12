@@ -194,6 +194,8 @@ async function go(page, name, path) {
   // The fake device beeps about once a second: watch the meter for up to 4 s.
   for (let i = 0; i < 80 && lit === 0; i++) { lit = Math.max(lit, await page.locator(".ab-rec-meter i.on").count()); await page.waitForTimeout(50); }
   ok(lit > 0, `level meter moves with the fake microphone (${lit} bars)`);
+  // The meter can light within the first second: give the 1 s timer up to 3 s to tick.
+  await page.waitForFunction(() => /^0:0[1-9] \/ 1:00$/.test(document.querySelector('[role="timer"]')?.textContent ?? ""), null, { timeout: 3_000 }).catch(() => undefined);
   ok(/^0:0[1-9] \/ 1:00$/.test((await page.getByRole("timer").textContent()) ?? ""), `recording timer runs (${await page.getByRole("timer").textContent()})`);
   await page.getByRole("button", { name: "Stop and transcribe" }).click();
   const input = page.locator("#ab-do-input");

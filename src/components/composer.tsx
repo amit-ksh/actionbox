@@ -205,7 +205,7 @@ export function DoBar({ apps, onSubmit, disabled }: { apps: MentionApp[]; onSubm
           <span className="ab-muted">Connect Gmail, Google Calendar, GitHub, Jira or ClickUp to start actions here.</span>
         )}
         <label className="ab-do-lang">
-          <select value={lang} onChange={(e) => { const v = e.target.value as SpeechLang; setLang(v); localStorage.setItem(LANG_KEY, v); }} aria-label="Speech language">
+          <select name="speech-lang" value={lang} onChange={(e) => { const v = e.target.value as SpeechLang; setLang(v); localStorage.setItem(LANG_KEY, v); }} aria-label="Speech language">
             <option value="en-US">English (US)</option>
             <option value="en-IN">English (India)</option>
           </select>

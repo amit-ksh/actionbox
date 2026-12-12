@@ -42,26 +42,46 @@ function to24(t: string): { h: number; m: number } | null {
   return h < 24 && m < 60 ? { h, m } : null;
 }
 
-/** "Fri 11 Dec 2026 5pm - 6pm (IST)" -> ISO start/end with offset. Undefined when not parseable. */
-export function parseWhen(when: string): { start: string; end: string } | undefined {
+const DATE_RE = /(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?(?:\s+(\d{4}))?/;
+const TIME_RE = /(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\s*$/i;
+
+/**
+ * Google invite times -> ISO start/end with offset. Undefined when not parseable. Handles
+ * "Fri 11 Dec 2026 5pm - 6pm (IST)", "Fri 11 Dec 2026 5 - 6pm (IST)", a start without a year
+ * (Google drops the current year) and an end on another day: "Tue 29 Dec 11:30pm - Wed 30 Dec 2026 1am (IST)".
+ * `ref` (the email's date) picks the year when none is given.
+ */
+export function parseWhen(when: string, ref: Date = new Date()): { start: string; end: string } | undefined {
   const w = when.replace(/[–—⋅]/g, (c) => (c === "⋅" ? " " : "-"));
-  const d = w.match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/);
-  const t = w.match(/(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\s*-\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)/i);
   const tz = w.match(/\(([A-Z]{2,5})\)/)?.[1] ?? w.match(/GMT([+-]\d{2}:\d{2})/)?.[1];
-  if (!d || !t || !tz) return undefined;
-  const mon = MONTHS.indexOf(d[2].toLowerCase());
+  if (!tz) return undefined;
   const off = tz.startsWith("+") || tz.startsWith("-") ? tz : TZ[tz];
+  const body = w.replace(/\([^()]*\)/g, " ").replace(/GMT[+-]\d{2}:\d{2}/, " ").trim();
+  const parts = body.split(/\s+-\s+|(?<=\d|am|pm)\s*-\s*(?=\d|[A-Za-z]{3})/i);
+  if (parts.length !== 2 || !off) return undefined;
+  const [left, right] = parts.map((p) => p.trim());
+  const ld = left.match(DATE_RE), rd = right.match(DATE_RE);
+  const lt = left.replace(DATE_RE, " ").match(TIME_RE)?.[1], rt = right.replace(DATE_RE, " ").match(TIME_RE)?.[1];
+  if (!ld || !lt || !rt) return undefined;
   // "5 - 6pm": the end's am/pm applies to the start.
-  const endRaw = t[2];
-  const suffix = endRaw.match(/(am|pm)$/i)?.[1] ?? "";
-  const s = to24(/(am|pm)$/i.test(t[1]) ? t[1] : t[1] + suffix), e = to24(endRaw);
-  if (mon < 0 || !off || !s || !e) return undefined;
+  const suffix = rt.match(/(am|pm)$/i)?.[1] ?? "";
+  const s = to24(/(am|pm)$/i.test(lt) ? lt : lt + suffix), e = to24(rt);
+  const sm = MONTHS.indexOf(ld[2].toLowerCase());
+  const em = rd ? MONTHS.indexOf(rd[2].toLowerCase()) : sm;
+  if (sm < 0 || em < 0 || !s || !e) return undefined;
   const pad = (n: number) => String(n).padStart(2, "0");
-  const day = `${d[3]}-${pad(mon + 1)}-${pad(Number(d[1]))}`;
-  const start = new Date(`${day}T${pad(s.h)}:${pad(s.m)}:00${off}`);
-  let end = new Date(`${day}T${pad(e.h)}:${pad(e.m)}:00${off}`);
+  // Year: the start's, else the end's, else the reference year (next year if that is > 2 months past).
+  let year = Number(ld[3] ?? rd?.[3] ?? ref.getUTCFullYear());
+  if (!ld[3] && rd?.[3] && em < sm) year -= 1; // "Thu 31 Dec 10pm - Fri 1 Jan 2027 1am"
+  if (!ld[3] && !rd?.[3] && Date.UTC(year, sm, Number(ld[1])) < ref.getTime() - 60 * 86_400_000) year += 1;
+  const sDay = `${year}-${pad(sm + 1)}-${pad(Number(ld[1]))}`;
+  const eYear = rd?.[3] ? Number(rd[3]) : em < sm ? year + 1 : year;
+  const eDay = rd ? `${eYear}-${pad(em + 1)}-${pad(Number(rd[1]))}` : sDay;
+  const start = new Date(`${sDay}T${pad(s.h)}:${pad(s.m)}:00${off}`);
+  let end = new Date(`${eDay}T${pad(e.h)}:${pad(e.m)}:00${off}`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return undefined;
-  if (end <= start) end = new Date(end.getTime() + 86_400_000); // ends after midnight
+  if (end <= start && !rd) end = new Date(end.getTime() + 86_400_000); // ends after midnight
+  if (end <= start) return undefined;
   return { start: start.toISOString(), end: end.toISOString() };
 }
 
@@ -88,7 +108,7 @@ export function parseInvite(m: Obj): InviteInfo | null {
   const mimes = [...list(m.attachmentList).map((a) => str(a.mimeType) + " " + str(a.filename)), ...partMimes(m.payload)].join(" ");
   const hasCalendarPart = /text\/calendar|application\/ics|\.ics\b/i.test(mimes);
   const eventId = eventIdFromText(text);
-  const times = parseWhen(sm[2]);
+  const times = parseWhen(sm[2], ts(m) ? new Date(ts(m)) : new Date());
   if (!hasCalendarPart && !eventId && !times) return null;
   return { title: sm[1].trim(), when: sm[2].trim(), eventId, start: times?.start, end: times?.end, hasCalendarPart };
 }
