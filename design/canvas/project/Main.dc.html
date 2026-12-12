@@ -354,6 +354,7 @@ a{color:#0a0a0a}a:hover{color:#6a2fe0}
         </div>
       </sc-for>
     </div>
+    <p style="margin: 32px 0 0; font-size: 14px; line-height: 20px; color: #5e5b5e">Paid checkout opens soon: every account starts on Free. Prices in US dollars. By signing up you agree to the <a href="/terms" style="color: #0a0a0a">Terms</a> and <a href="/privacy" style="color: #0a0a0a">Privacy Policy</a>; see the <a href="/refunds" style="color: #0a0a0a">Refund Policy</a>.</p>
   </section>
 
   <!-- Final CTA + footer -->
@@ -492,9 +493,9 @@ class Component extends DCLogic {
       ],
       logoCols: logoCols,
       plans: [
-        { name: 'FREE', price: '$0', per: 'forever', features: '2 connected apps\n50 action items a month\nDaily sync', cta: 'Start free', btnBg: '#ffffff', shadow: '4px 4px 0 #0a0a0a' },
-        { name: 'PRO', price: '$12', per: 'per user / month', features: 'Unlimited apps\nReal-time triggers and push\nAI drafts and snooze rules', cta: 'Go Pro', btnBg: '#d0f500', shadow: '8px 8px 0 #a56cfe' },
-        { name: 'TEAM', price: '$20', per: 'per user / month', features: 'Everything in Pro\nShared queues and delegation\nAdmin controls', cta: 'Talk to us', btnBg: '#a56cfe', shadow: '4px 4px 0 #0a0a0a' }
+        { name: 'FREE', price: '$0', per: 'forever', features: '24 action items a month\n10 Ask answers a month\n7 composed actions a month', cta: 'Start free', btnBg: '#ffffff', shadow: '4px 4px 0 #0a0a0a' },
+        { name: 'PRO', price: '$12', per: 'per month', features: '1,000 action items a month\n83 Ask answers, 63 composed actions\nThen $0.02 to $0.03 per extra use', cta: 'Go Pro', btnBg: '#d0f500', shadow: '8px 8px 0 #a56cfe' },
+        { name: 'ANNUAL', price: '$115.99', per: 'per year', features: 'Everything in Pro, for 12 months\n12,000 action items a year\nSame extra-use rates as Pro', cta: 'Go annual', btnBg: '#a56cfe', shadow: '4px 4px 0 #0a0a0a' }
       ],
       burnLog: [
         { logo: L.github, t: 'Approved PR #412, refactor auth middleware', at: '09:12' },
@@ -506,7 +507,8 @@ class Component extends DCLogic {
       footCols: [
         { h: 'PRODUCT', links: ['Inbox', 'Action cards', 'Ask actionbox', 'Pricing'] },
         { h: 'INTEGRATIONS', links: ['Gmail', 'GitHub', 'Google Calendar', 'Slack (soon)'] },
-        { h: 'BUILD', links: ['Docs', 'OpenUI', 'Composio', 'GitHub repo'] }
+        { h: 'BUILD', links: ['Docs', 'OpenUI', 'Composio', 'GitHub repo'] },
+        { h: 'LEGAL', links: ['Terms', 'Privacy', 'Refunds'] }
       ]
     };
   }

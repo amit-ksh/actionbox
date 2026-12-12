@@ -105,7 +105,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </label>
         {signup && (
           <p className="ab-muted" style={{ margin: 0, fontSize: 13 }}>
-            We&apos;ll email you a link to confirm the address before you sign in.
+            We&apos;ll email you a link to confirm the address before you sign in. By creating an account you agree to the{" "}
+            <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.
           </p>
         )}
         <button type="submit" className="ab-btn ab-btn-primary">
