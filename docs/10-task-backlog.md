@@ -35,7 +35,7 @@ P0 = must, P1 = should, P2 = stretch. References point to the docs holding the d
 ## Phase 3: Ship Burn The Chat (Dec 18–20)
 - [x] **T-22 Mobile layout** (P0, 3h): bottom sheet, swipe gestures, safe areas.
 - [x] **T-23 Error, loading and empty states** (P0, 2h).
-- [ ] **T-24 Production deploy** (P0, 1h): `aws amplifygen3 app edit --git . --git-branch main`, then `deploy -e production` (**owner approves**). Use the production URL from the CLI. ✔ Production works, including demo mode.
+- [x] **T-24 Production deploy** (P0, 1h): `aws amplifygen3 app edit --git . --git-branch main`, then `deploy -e production` (**owner approves**). Use the production URL from the CLI. ✔ Production works, including demo mode. Done Dec 13: deploy ab8qvee79a, https://actionbox.amplify.app; git connection not set up (deploys run from the CLI).
 - [x] **T-25 README** (P0, 1h): what it is, the live URL, setup (Amplify Gen 3 commands), architecture diagram, AWS services, OpenUI usage, Agent Toolkit proof links.
 - [ ] **T-26a Burn The Chat video** (P0, owner, about 1 min) (05 script).
 - [ ] **T-26b Submit Burn The Chat** (P0, owner): Application track, plus a **public X + LinkedIn post tagging @openuidev**. ✔ Accepted.

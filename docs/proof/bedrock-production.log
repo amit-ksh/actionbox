@@ -1,0 +1,75 @@
+# Bedrock switch + production deploy, 2026-12-12T20:57:35Z (via aws-amplify skill)
+$ aws amplifygen3 var set AI_PROVIDER bedrock -e preview -e production
+OK preview
+OK production
+$ aws amplifygen3 var list -e preview | grep AI_PROVIDER
+AI_PROVIDER=bedrock
+$ aws amplifygen3 var list -e production | grep AI_PROVIDER
+AI_PROVIDER=bedrock
+
+$ aws amplifygen3 deploy  (preview)
+-> Uploading files
+OK Files uploaded in 2.2s
+
+DeploymentID e3775qr7mn created in Environment preview!
+  Visit:    https://preview-wbqf--actionbox.amplify.app
+  Monitor:  https://us-east-1.console.aws.amazon.com/amplifygen3/apps/actionbox/deployments/preview/e3775qr7mn
+  -> Queued...
+  -> In progress...
+  OK Migrations applied in 9.6s (0 applied, 2 skipped)
+  OK Built in 21s
+  OK Deployed in 7.9s
+  OK Deployment succeeded! (41s)
+OK Backend READY on branch source-upload: no new migrations, 2 already applied; /health answers 200 after 1s
+OK https://preview-wbqf--actionbox.amplify.app answers 200 after 5s
+The change reaches all visitors in about 5 to 10 seconds.
+
+$ node scripts/check-ai-ping.mjs https://preview-wbqf--actionbox.amplify.app preview
+OK Created sign-in user <test> (<id>) in environment 'preview' of app 'actionbox'
+GET /api/ai/ping signed out -> 401
+sign in -> /inbox
+GET /api/ai/ping signed in -> 200 {"ok":true,"provider":"bedrock","setting":"bedrock","model":"us.amazon.nova-micro-v1:0","text":"ok","ms":276}
+OK Deleted sign-in user <test> (<id>) from environment 'preview' of app 'actionbox'
+OK bedrock
+
+$ aws amplifygen3 deploy -e production  (owner asked: 'deploy the app to production', 2026-12-13)
+  -> In progress...
+  OK Migrations applied in 23s (2 applied)
+  OK Built in 43s
+  OK Deployed in 12s
+  OK Deployment succeeded! (1m 21s)
+
+DeploymentID ab8qvee79a created in Environment production!
+  Visit:    https://actionbox.amplify.app
+  Monitor:  https://us-east-1.console.aws.amazon.com/amplifygen3/apps/actionbox/deployments/production/ab8qvee79a
+A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+OK Backend READY on branch production: 2 migrations applied (newest 20261210121510_connections_any_composio_toolkit); /health answers 200 after 2s
+OK https://actionbox.amplify.app answers 200 after 6s
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: Docker is not running or not installed. The deployed database commands run psql in a container. Start Docker, which runs psql. Install Docker (https://docs.docker.com/get-docker/), then start Docker Desktop, or the Docker daemon on Linux. Or install Finch (https://runfinch.com/docs/getting-started/installation/) and re-run with AWS_AMPLIFY_CONTAINER_RUNTIME=finch, or set "containerRuntime": "finch" in amplify.local.json. Or pass --psql (or AWS_AMPLIFY_PSQL_BIN) with a psql 16+ on this machine.
+  Run it: aws amplifygen3 db lint --env production
+/ -> 200
+/demo -> 303
+/login -> 200
+/api/ai/ping -> 401
+/manifest.webmanifest -> 200
+
+$ aws amplifygen3 domain add actionbox.tech -e production --dns-type manual
+
+Waiting for DNS records...
+OK Added actionbox.tech to app 'actionbox'
+
+  Domain:       actionbox.tech
+  Environment:  production
+  Status:       Verifying
+
+TYPE   NAME                               VALUE
+CNAME  _56ca105061e88edee04e2cb764897618  _56da3d92c4fd0c2872a7ebef3045c6e5.wzccmgtwzk.acm-validations.aws.
+TXT    _amplify-challenge                 amplify-domain-verification=2515f75b-9f4f-44e3-a5c4-e09954519c6a
+A      actionbox.tech                     3.173.21.204
+
+Next:
+  Check status:
+    aws amplifygen3 domain get actionbox.tech
+  Wait until done:
+    aws amplifygen3 domain verify actionbox.tech --watch
