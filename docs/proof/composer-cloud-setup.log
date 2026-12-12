@@ -1,6 +1,6 @@
 ﻿# Composer cloud setup (Kiro via aws-amplify skill, owner approved Transcribe) 2026-12-10 21:11:28 +05:30
 > backend user edit --env preview --id <owner> --email-verified
-OK Updated sign-in user ksamit1110@gmail.com (Ve48LVY7jxUyJMQEPP0YLSMWeI6Ul8fq) in environment 'preview' of app 'actionbox'
+OK Updated sign-in user <owner> (<user-id>) in environment 'preview' of app 'actionbox'
 > iam create-role Amplify-actionbox-preview-runtime
 arn:aws:iam::344323018165:role/Amplify-actionbox-preview-runtime
 > iam put-role-policy actionbox-runtime
