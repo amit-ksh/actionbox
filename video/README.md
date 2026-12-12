@@ -15,7 +15,15 @@ Lines live in `voiceover.json`; the walkthrough is `scripts/record-demo.mjs`; au
 | 6 | ask | Ask bar: types "What's urgent today?" → generated answer screen (metrics, table, plan) | Need the big picture? Ask, and you get a generated screen, with counts, a table and a plan. Not a paragraph. |
 | 7 | outro | Activity heatmap with today's actions (Approved PR, Sent reply, Moved event), then the end card | Every app. One inbox. Zero chat. Actionbox, built with OpenUI, Composio and AWS Amplify. |
 
-## Steps
+## One command (no screen recorder)
+
+`node scripts/make-voiceover.mjs`, then with the server running:
+`node scripts/record-demo.mjs --video=video/out/actionbox-demo.mp4`.
+It captures the page headless at 1440×900 (CDP screencast frames), encodes 30 fps H.264, and places each voiceover line
+at the moment its scene starts, so a scene that runs long never pushes the audio out of sync.
+The key can be `ELEVENLABS_API_KEY` or `ELEVENLABS_KEY` in `.env.local`.
+
+## Steps (Openscreen)
 
 1. **Voiceover** (once): put an ElevenLabs API key with *Text to Speech* access in `.env.local` as `ELEVENLABS_API_KEY`, then
    `node scripts/make-voiceover.mjs` → `video/vo/01-hook.mp3` … `07-outro.mp3`, `voiceover-full.mp3` and `timings.json`.
