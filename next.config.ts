@@ -16,6 +16,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      // Short link for social posts: the Burn The Chat submission page, where people upvote.
+      {
+        source: "/vote",
+        destination: "https://www.burnthechat.com/submissions/?project=f3cfc38c-e96a-4a00-b35d-9c97bf058f3a",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {
