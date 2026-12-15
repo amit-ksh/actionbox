@@ -13,10 +13,12 @@ export function buildCsp(nonce: string, { secure = true }: { secure?: boolean } 
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
-    "style-src 'self' 'unsafe-inline'", // inline style attributes throughout; no nonce here or 'unsafe-inline' is ignored
-    "img-src 'self' data: blob: https://logos.composio.dev",
-    "font-src 'self' data:",
-    `connect-src 'self' ${backend} https://logos.composio.dev${dev ? " ws: http://localhost:*" : ""}`.replace(/\s+/g, " "),
+    "style-src 'self' 'unsafe-inline' https://*.paddle.com", // inline style attributes throughout; no nonce here or 'unsafe-inline' is ignored
+    "img-src 'self' data: blob: https://logos.composio.dev https://*.paddle.com",
+    "font-src 'self' data: https://*.paddle.com",
+    `connect-src 'self' ${backend} https://logos.composio.dev https://*.paddle.com${dev ? " ws: http://localhost:*" : ""}`.replace(/\s+/g, " "),
+    // Paddle checkout opens in an iframe from (sandbox-)buy.paddle.com; Paddle.js itself loads under 'strict-dynamic'.
+    "frame-src https://*.paddle.com",
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

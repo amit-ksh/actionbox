@@ -7,11 +7,12 @@ import { actionItems, connections } from "./schema";
 import { ADAPTERS } from "./adapters";
 import { classify, draftReplies } from "./classify";
 import { contentHash } from "./items";
+import { remaining } from "./billing";
 
 /** Bump when adapters or classification rules change, so stored items are classified again on the next sync. */
 const CLASSIFIER_VERSION = 2;
 
-export type SyncResult = { toolkit: Source; fetched: number; kept: number; dropped: number; unchanged: number; closed: number; provider: string; ms: number };
+export type SyncResult = { toolkit: Source; fetched: number; kept: number; dropped: number; unchanged: number; closed: number; overLimit: number; provider: string; ms: number };
 
 /**
  * One toolkit per request so each stays well under the 60 s function limit (09 §10).
@@ -33,8 +34,12 @@ export async function syncToolkit(userId: string, toolkit: Source, deadlineMs = 
         .where(and(eq(actionItems.userId, userId), eq(actionItems.source, toolkit), inArray(actionItems.externalId, ids)))
     : [];
   const byId = new Map(existing.map((e) => [e.externalId, e]));
-  const changed = events.filter((e) => byId.get(e.externalId)?.contentHash !== contentHash([CLASSIFIER_VERSION, e.title, e.body, e.meta]));
-  const unchanged = events.length - changed.length;
+  const changedAll = events.filter((e) => byId.get(e.externalId)?.contentHash !== contentHash([CLASSIFIER_VERSION, e.title, e.body, e.meta]));
+  const unchanged = events.length - changedAll.length;
+  // Plan limit: updates to known items always go through; brand-new ones stop at this month's remaining quota.
+  let room = await remaining({ id: userId, demo: false }, "items");
+  const changed = changedAll.filter((e) => byId.has(e.externalId) || room-- > 0);
+  const overLimit = changedAll.length - changed.length;
 
   let kept = 0, dropped = 0, provider = "none";
   for (let i = 0; i < changed.length; i += 15) {
@@ -101,7 +106,7 @@ export async function syncToolkit(userId: string, toolkit: Source, deadlineMs = 
     .returning({ id: actionItems.id });
 
   await d.update(connections).set({ lastSyncAt: new Date() }).where(and(eq(connections.userId, userId), eq(connections.toolkit, toolkit)));
-  const result = { toolkit, fetched: events.length, kept, dropped, unchanged, closed: closedRows.length, provider, ms: Date.now() - t0 };
-  console.log(`sync ${toolkit}: fetched=${result.fetched} kept=${kept} dropped=${dropped} unchanged=${unchanged} closed=${result.closed} provider=${provider} ${result.ms}ms`);
+  const result = { toolkit, fetched: events.length, kept, dropped, unchanged, closed: closedRows.length, overLimit, provider, ms: Date.now() - t0 };
+  console.log(`sync ${toolkit}: fetched=${result.fetched} kept=${kept} dropped=${dropped} unchanged=${unchanged} overLimit=${overLimit} closed=${result.closed} provider=${provider} ${result.ms}ms`);
   return result;
 }

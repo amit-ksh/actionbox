@@ -2,6 +2,7 @@ import { ComposeExecuteRequest } from "@/lib/schemas";
 import { executeCompose } from "@/server/compose";
 import { firstIssue } from "@/lib/compose";
 import { json, rateLimited, withUser } from "@/server/http";
+import { recordUsage, requireQuota } from "@/server/billing";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -21,5 +22,8 @@ export const POST = withUser(async (user, req) => {
   }
   const wait = user.demo ? 0 : rateLimited(`compose-run:${user.id}`, 20, 60_000);
   if (wait) return json({ error: "Too many actions in a short time. Wait a minute, then try again." }, 429, { "retry-after": String(wait) });
-  return json(await executeCompose(user, parsed.data));
+  await requireQuota(user, "compose"); // 402 when this month's composed actions are used up
+  const result = await executeCompose(user, parsed.data);
+  if (result.ok && !result.duplicate) await recordUsage(user, "compose");
+  return json(result);
 });

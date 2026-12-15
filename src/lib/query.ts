@@ -78,8 +78,11 @@ export async function syncAll(sources: Source[], onStep: (s: Source | null) => v
   for (const s of sources) {
     onStep(s);
     try {
-      const r = await api<{ results: { toolkit: string; error?: string }[] }>("/api/sync", { method: "POST", body: JSON.stringify({ toolkit: s }) });
-      for (const x of r.results) if (x.error) errors.push({ toolkit: s, message: x.error });
+      const r = await api<{ results: { toolkit: string; error?: string; overLimit?: number }[] }>("/api/sync", { method: "POST", body: JSON.stringify({ toolkit: s }) });
+      for (const x of r.results) {
+        if (x.error) errors.push({ toolkit: s, message: x.error });
+        else if (x.overLimit) errors.push({ toolkit: s, message: `Monthly limit reached: ${x.overLimit} new item${x.overLimit === 1 ? "" : "s"} not added. See Plan & billing to upgrade.` });
+      }
     } catch (e) {
       errors.push({ toolkit: s, message: (e as Error).message });
     }

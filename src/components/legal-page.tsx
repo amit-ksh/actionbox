@@ -3,7 +3,7 @@ import { Logo } from "@/components/ui";
 
 /** Contact address the policies give. Change it in this one place. */
 export const LEGAL_CONTACT = "support@actionbox.tech";
-export const LEGAL_UPDATED = "December 13, 2026";
+export const LEGAL_UPDATED = "December 14, 2026";
 
 const LINKS = [
   { href: "/terms", label: "Terms" },

@@ -1,5 +1,5 @@
 // Drizzle mirror of migrations/ (query only; never push or migrate with drizzle-kit).
-import { pgTable, uuid, text, timestamp, jsonb, integer, boolean, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, timestamp, jsonb, integer, bigint, boolean, primaryKey } from "drizzle-orm/pg-core";
 
 export const connections = pgTable("connections", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -58,5 +58,26 @@ export const actionLog = pgTable("action_log", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const billingSubscriptions = pgTable("billing_subscriptions", {
+  userId: text("user_id").primaryKey(),
+  paddleSubscriptionId: text("paddle_subscription_id").notNull().unique(),
+  paddleCustomerId: text("paddle_customer_id").notNull(),
+  status: text("status").notNull(),
+  priceId: text("price_id"),
+  billingInterval: text("billing_interval"),
+  currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
+  cancelAt: timestamp("cancel_at", { withTimezone: true }),
+  eventOccurredAt: timestamp("event_occurred_at", { withTimezone: true }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const usageEvents = pgTable("usage_events", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  userId: text("user_id").notNull(),
+  metric: text("metric").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type ActionItemRow = typeof actionItems.$inferSelect;
+export type BillingSubscriptionRow = typeof billingSubscriptions.$inferSelect;
 export type ConnectionRow = typeof connections.$inferSelect;

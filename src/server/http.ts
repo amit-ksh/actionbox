@@ -4,7 +4,7 @@ import { ActionError } from "./actions";
 
 /** Machine-readable error codes by status, so every API error is `{ error, code }`. */
 const CODES: Record<number, string> = {
-  400: "bad_request", 401: "unauthorized", 403: "forbidden", 404: "not_found", 409: "conflict", 422: "unprocessable",
+  400: "bad_request", 401: "unauthorized", 402: "plan_limit", 403: "forbidden", 404: "not_found", 409: "conflict", 422: "unprocessable",
   429: "rate_limited", 500: "server_error", 502: "upstream_error", 503: "unavailable", 504: "timeout",
 };
 export const errorCode = (status: number) => CODES[status] ?? (status >= 500 ? "server_error" : "bad_request");

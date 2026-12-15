@@ -47,7 +47,8 @@ export default function Terms() {
       <h2>Plans and payment</h2>
       <ul>
         <li>The Free plan includes a monthly allowance of action items, Ask answers and composed actions. When you reach it, those features pause until the next month.</li>
-        <li>Paid plans (Pro, monthly or annual) are billed in advance in US dollars, renew automatically, and include the allowances shown on the <Link href="/#pricing">pricing</Link> section. Use beyond a paid plan&apos;s allowance is charged at the listed per-use rates.</li>
+        <li>Paid plans (Pro, monthly or annual) are billed in advance in US dollars, renew automatically, and include the allowances shown on the <Link href="/#pricing">pricing</Link> section. When you reach a paid plan&apos;s allowance, those features pause until the next month; there are no extra-use charges.</li>
+        <li>Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns.</li>
         <li>Prices exclude taxes where taxes apply. We will tell you at least 30 days before a price change affects your plan.</li>
         <li>You can cancel at any time. Your plan stays active until the end of the period you paid for. Refunds follow our <a href="/refunds">Refund Policy</a>.</li>
       </ul>

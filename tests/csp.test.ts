@@ -18,6 +18,11 @@ describe("CSP proxy", () => {
     expect(buildCsp("n", { secure: false })).not.toContain("upgrade-insecure-requests");
   });
 
+  it("lets only Paddle's checkout frame in (no other frames)", () => {
+    const frame = buildCsp("n").split(";").map((d) => d.trim()).find((d) => d.startsWith("frame-src"));
+    expect(frame).toBe("frame-src https://*.paddle.com");
+  });
+
   it("sets a fresh nonce per request on the response and the request", () => {
     const a = proxy(new NextRequest("https://example.test/inbox"));
     const b = proxy(new NextRequest("https://example.test/inbox"));

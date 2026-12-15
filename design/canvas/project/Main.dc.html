@@ -350,11 +350,11 @@ a{color:#0a0a0a}a:hover{color:#6a2fe0}
           <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .06em">{{pl.name}}</span>
           <span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 56px; line-height: 1; letter-spacing: -0.04em">{{pl.price}}<span style="font-size: 16px; letter-spacing: 0; font-family: Inter, sans-serif; font-weight: 500"> {{pl.per}}</span></span>
           <p style="margin: 0; font-size: 15px; line-height: 22px; white-space: pre-line">{{pl.features}}</p>
-          <a href="Dashboard.dc.html" class="btn" style="margin-top: auto; display: inline-flex; justify-content: center; align-items: center; height: 44px; border: 2px solid #0a0a0a; border-radius: 6px; background: {{pl.btnBg}}; color: #0a0a0a; font-weight: 600; text-decoration: none; box-shadow: 4px 4px 0 #0a0a0a">{{pl.cta}}</a>
+          <a href="{{pl.href}}" class="btn" style="margin-top: auto; display: inline-flex; justify-content: center; align-items: center; height: 44px; border: 2px solid #0a0a0a; border-radius: 6px; background: {{pl.btnBg}}; color: #0a0a0a; font-weight: 600; text-decoration: none; box-shadow: 4px 4px 0 #0a0a0a">{{pl.cta}}</a>
         </div>
       </sc-for>
     </div>
-    <p style="margin: 32px 0 0; font-size: 14px; line-height: 20px; color: #5e5b5e">Paid checkout opens soon: every account starts on Free. Prices in US dollars. By signing up you agree to the <a href="/terms" style="color: #0a0a0a">Terms</a> and <a href="/privacy" style="color: #0a0a0a">Privacy Policy</a>; see the <a href="/refunds" style="color: #0a0a0a">Refund Policy</a>.</p>
+    <p style="margin: 32px 0 0; font-size: 14px; line-height: 20px; color: #5e5b5e">Every account starts on Free; upgrade any time from Plan &amp; billing. Prices in US dollars. Payments are handled by Paddle. By signing up you agree to the <a href="/terms" style="color: #0a0a0a">Terms</a> and <a href="/privacy" style="color: #0a0a0a">Privacy Policy</a>; see the <a href="/refunds" style="color: #0a0a0a">Refund Policy</a>.</p>
   </section>
 
   <!-- Final CTA + footer -->
@@ -493,9 +493,9 @@ class Component extends DCLogic {
       ],
       logoCols: logoCols,
       plans: [
-        { name: 'FREE', price: '$0', per: 'forever', features: '24 action items a month\n10 Ask answers a month\n7 composed actions a month', cta: 'Start free', btnBg: '#ffffff', shadow: '4px 4px 0 #0a0a0a' },
-        { name: 'PRO', price: '$12', per: 'per month', features: '1,000 action items a month\n83 Ask answers, 63 composed actions\nThen $0.02 to $0.03 per extra use', cta: 'Go Pro', btnBg: '#d0f500', shadow: '8px 8px 0 #a56cfe' },
-        { name: 'ANNUAL', price: '$115.99', per: 'per year', features: 'Everything in Pro, for 12 months\n12,000 action items a year\nSame extra-use rates as Pro', cta: 'Go annual', btnBg: '#a56cfe', shadow: '4px 4px 0 #0a0a0a' }
+        { name: 'FREE', price: '$0', per: 'forever', features: '24 action items a month\n10 Ask answers a month\n7 composed actions a month', cta: 'Start free', href: 'Dashboard.dc.html', btnBg: '#ffffff', shadow: '4px 4px 0 #0a0a0a' },
+        { name: 'PRO', price: '$12', per: 'per month', features: '1,000 action items a month\n83 Ask answers, 63 composed actions\nFixed limits, no surprise charges', cta: 'Go Pro', href: '/billing?plan=monthly', btnBg: '#d0f500', shadow: '8px 8px 0 #a56cfe' },
+        { name: 'ANNUAL', price: '$115.99', per: 'per year', features: 'Everything in Pro, for 12 months\n12,000 action items a year\nSave 19% against monthly', cta: 'Go annual', href: '/billing?plan=annual', btnBg: '#a56cfe', shadow: '4px 4px 0 #0a0a0a' }
       ],
       burnLog: [
         { logo: L.github, t: 'Approved PR #412, refactor auth middleware', at: '09:12' },

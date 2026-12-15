@@ -392,3 +392,24 @@ html.ab-scroll-lock, html.ab-scroll-lock body { overflow: hidden; }
 .ab-legal-intro { font-size: 18px; line-height: 28px; }
 .ab-legal-contact { margin-top: 48px !important; padding-top: 24px; border-top: 1px solid var(--line-soft); }
 @media (max-width: 640px) { .ab-legal .ab-display-l { font-size: 40px; } }
+
+/* Plan & billing */
+.ab-bill { display: flex; flex-direction: column; gap: var(--space-6); max-width: 760px; }
+.ab-bill-plan, .ab-bill-use, .ab-bill-offer { padding: 20px var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+.ab-bill-name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 1.05; letter-spacing: -0.03em; }
+.ab-bill-use h2, .ab-bill-up h2 { margin: 0; }
+.ab-bill-meter { display: flex; flex-direction: column; gap: 6px; }
+.ab-bill-row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: 15px; }
+.ab-bill-bar { height: 10px; border: var(--stroke-bold) solid var(--line); border-radius: 999px; background: var(--surface-sunk); overflow: hidden; }
+.ab-bill-bar > span { display: block; height: 100%; background: var(--violet); }
+.ab-bill-bar > span.is-full { background: var(--urgent); }
+.ab-bill-up { display: flex; flex-direction: column; gap: var(--space-3); }
+.ab-bill-offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
+.ab-bill-offer p { margin: 0; }
+.ab-bill-offer .ab-btn { align-self: flex-start; }
+.ab-bill-price { font-family: var(--font-display); font-weight: 600; font-size: 32px; letter-spacing: -0.03em; }
+.ab-bill-price span { font-family: var(--font-sans); font-size: 15px; font-weight: 400; letter-spacing: 0; }
+.ab-bill-ok { margin: 0; padding: var(--space-3) var(--space-4); border: var(--stroke-bold) solid var(--line); border-radius: var(--radius-md); background: var(--lime); color: var(--on-lime); font-weight: 600; }
+.ab-bill-err { margin: 0; color: var(--urgent); }
+.ab-bill-fine { font-size: 13px; margin: 0; }
+.ab-bill-fine a { color: var(--violet-ink); }

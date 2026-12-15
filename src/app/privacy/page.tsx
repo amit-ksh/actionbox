@@ -45,7 +45,7 @@ export default function Privacy() {
         <li><strong>Amazon Web Services</strong> (United States): hosting, database, sign-in, Amazon Bedrock and Amazon Transcribe.</li>
         <li><strong>Composio</strong>: connects your apps. Composio holds the access tokens for your connections and makes the API calls to Gmail, GitHub, Google Calendar and other apps on our behalf.</li>
         <li><strong>Thesys (OpenUI)</strong> and the model providers it uses: card generation and drafts.</li>
-        <li><strong>AWS App Monetization</strong> and its payment processor, once paid plans open: subscriptions, payments and invoices. We do not store card numbers.</li>
+        <li><strong>Paddle</strong> (Paddle.com Market Ltd), our reseller and Merchant of Record: checkout, payments, invoices and sales tax for paid plans. Paddle receives your email, country and payment details; we never see or store card numbers.</li>
       </ul>
       <p>Each of them processes data only to provide their service to us.</p>
 

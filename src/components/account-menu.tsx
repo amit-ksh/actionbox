@@ -100,6 +100,7 @@ export function AccountMenu({ demo, name, email, onNavigate }: { demo: boolean; 
           <div role="menu" aria-label="Account" className="ab-acct-items">
             <Link role="menuitem" tabIndex={-1} href="/connections" className="ab-acct-item" onClick={go}>Connections</Link>
             <Link role="menuitem" tabIndex={-1} href="/activity" className="ab-acct-item" onClick={go}>Activity</Link>
+            <Link role="menuitem" tabIndex={-1} href="/billing" className="ab-acct-item" onClick={go}>Plan &amp; billing</Link>
             <button type="button" role="menuitemcheckbox" aria-checked={dark} tabIndex={-1} className="ab-acct-item" onClick={toggleTheme}>
               <span>Dark mode</span>
               <span className={`ab-acct-switch${dark ? " is-on" : ""}`} aria-hidden="true" />
